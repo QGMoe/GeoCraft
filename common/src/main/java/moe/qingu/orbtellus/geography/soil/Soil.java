@@ -42,11 +42,11 @@ import javax.annotation.Nonnull;
  */
 public strictfp class Soil implements IFlowInitiator<Soil> {
     public static final double _抽签刻期望间隔_ = 4096d / 3d / 1000d * 6; //simh 模拟时 ，抽签刻设计好后要迁移过去，暂时乘以6
+    public static final double _重力压强_ = 9.81d; //kPa 一格高水柱的压强
     protected static final double _导水系数_ = 46.5; // QB/(Bd×μm^2)
     protected static final double _毛细吸力系数_ = 145.6d; //kPa×μm
     protected static final double _毛细滞后比_ = 0.5d;
     protected static final double _干端吸力上限_ = 1e6; //kPa
-    protected static final double _重力压强_ = 9.81d; //kPa 一格高水柱的压强
 
     protected IBlockSoil block;
 
@@ -125,10 +125,9 @@ public strictfp class Soil implements IFlowInitiator<Soil> {
     public final long 计算主动渗入允许水量(final int humidity, final long pulse){
         long addedAmountAllowed = 0L;
         int baseLayer = humidity;
-        float timeLeft = ImpetusPulse.time(pulse);
+        float timeLeft = Math.abs(ImpetusPulse.time(pulse));
         while (baseLayer < 4){
-            final float pressure = (float) (Math.abs(ImpetusPulse.pressure(pulse)) + 进水吸力函数(baseLayer));
-            if(pressure <= 0f) break;
+            final float pressure = (float) (Math.abs(ImpetusPulse.pressure(pulse)) + 进水吸力函数(baseLayer)); //必为正值
             final double rate = (导水率函数(4) * pressure);
             final double timeNeed = QBUnit.QUANTA_VOLUME_DOUBLE / rate;
             if(timeNeed > timeLeft){
@@ -137,6 +136,7 @@ public strictfp class Soil implements IFlowInitiator<Soil> {
             }
             addedAmountAllowed += QBUnit.QUANTA_VOLUME;
             if(timeNeed == timeLeft) break;
+            timeLeft -= (float) timeNeed;
             baseLayer++;
         }
         return addedAmountAllowed;
@@ -151,7 +151,7 @@ public strictfp class Soil implements IFlowInitiator<Soil> {
     public final long 计算被动渗出允许水量(final int humidity, final long pulse){
         long drainedAmountAllowed = 0L;
         int baseLayer = humidity;
-        float timeLeft = ImpetusPulse.time(pulse);
+        float timeLeft = Math.abs(ImpetusPulse.time(pulse));
         while (baseLayer > 0 && timeLeft > 0f){
             final float pressure = (float) (Math.abs(ImpetusPulse.pressure(pulse)) - 基质吸力函数(baseLayer));
             if(pressure <= 0f) break;
@@ -163,6 +163,7 @@ public strictfp class Soil implements IFlowInitiator<Soil> {
             }
             drainedAmountAllowed += QBUnit.QUANTA_VOLUME;
             if(timeNeed == timeLeft) break;
+            timeLeft -= (float) timeNeed;
             baseLayer--;
         }
         return drainedAmountAllowed;

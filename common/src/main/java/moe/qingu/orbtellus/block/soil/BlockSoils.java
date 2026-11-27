@@ -297,7 +297,7 @@ public final class BlockSoils { //unfinished todo
             worldIn.playSound(null, pos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
             if(!worldIn.isRemote){
                 final float pressure = (float) (playerIn.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue()
-                        * AtmosphereUtil.Constants.重力加速度);
+                        * Soil._重力压强_);
                 final long left = QBUnit.BOTTLE_VOLUME -
                         Laminarifers.addAmountInQB($土壤,worldIn,pos,state,
                                 FluidRegistry.WATER,null,QBUnit.BOTTLE_VOLUME,true,
