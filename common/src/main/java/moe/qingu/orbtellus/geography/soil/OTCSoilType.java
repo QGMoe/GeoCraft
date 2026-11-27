@@ -38,13 +38,13 @@ import javax.annotation.Nullable;
 @EarlyLoaded
 public enum OTCSoilType {
     DIRT       ("dirt",       12d,  1.73d, 0.57d, 5d),
-    COARSE_DIRT("coarse_dirt",25d,  1.40d, 0.80d, 2d),
-    PODZOL     ("podzol",     20d,  1.50d, 0.80d, 3d),
+    COARSE_DIRT("coarse_dirt",25d,  1.40d, 0.80d, 5d),
+    PODZOL     ("podzol",     20d,  1.50d, 0.80d, 5d),
     GRASS      ("grass",      10d,  1.73d, 0.80d, 8d),
     GRASS_PATH ("grass_path", 8d,   1.60d, 0.15d, 8d),
     SAND       ("sand",       166d, 0.73d, 1.00d, 0d),
     GRAVEL     ("gravel",     1000d,0.60d, 1.00d, 0d),
-    FARMLAND   ("farmland",   15d,  1.80d, 0.90d, 2d),
+    FARMLAND   ("farmland",   15d,  1.80d, 0.90d, 5d),
     CLAY       ("clay",       1.5d, 2.20d, 0.90d, 15d);
 
     static final OTCSoilType[] TYPES = values();

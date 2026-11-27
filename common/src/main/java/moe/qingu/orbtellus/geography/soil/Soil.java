@@ -28,6 +28,7 @@
 package moe.qingu.orbtellus.geography.soil;
 
 import moe.qingu.orbtellus.api.fluid.unit.QBUnit;
+import moe.qingu.orbtellus.api.laminarifer.ImpetusPulse;
 import moe.qingu.orbtellus.api.laminarifer.flow.IFlowInitiator;
 import moe.qingu.orbtellus.api.util.APIMathUtil;
 import moe.qingu.orbtellus.block.soil.IBlockSoil;
@@ -39,7 +40,7 @@ import javax.annotation.Nonnull;
  * 暂时用中文写比较直观
  * @author QGMoe
  */
-public class Soil implements IFlowInitiator<Soil> {
+public strictfp class Soil implements IFlowInitiator<Soil> {
     public static final double _抽签刻期望间隔_ = 4096d / 3d / 1000d * 6; //simh 模拟时 ，抽签刻设计好后要迁移过去，暂时乘以6
     protected static final double _导水系数_ = 46.5; // QB/(Bd×μm^2)
     protected static final double _毛细吸力系数_ = 145.6d; //kPa×μm
@@ -118,21 +119,53 @@ public class Soil implements IFlowInitiator<Soil> {
     /**
      * 计算土壤在主动渗入下的理想进水量
      * @param humidity 当前的湿度 0-4
-     * @param impetus 有效流强，计算前压强要先扣掉 {@link #进水吸力函数(int)}，需要正值，单位 Bd
+     * @param pulse 流强脉冲
      * @return 理想进水量，单位 QB
      */
-    public final long 主动渗入水量函数(final int humidity, final float impetus){
-        return (long) (导水率函数(4) * impetus);
+    public final long 计算主动渗入允许水量(final int humidity, final long pulse){
+        long addedAmountAllowed = 0L;
+        int baseLayer = humidity;
+        float timeLeft = ImpetusPulse.time(pulse);
+        while (baseLayer < 4){
+            final float pressure = (float) (Math.abs(ImpetusPulse.pressure(pulse)) + 进水吸力函数(baseLayer));
+            if(pressure <= 0f) break;
+            final double rate = (导水率函数(4) * pressure);
+            final double timeNeed = QBUnit.QUANTA_VOLUME_DOUBLE / rate;
+            if(timeNeed > timeLeft){
+                addedAmountAllowed += (long) (rate * timeLeft);
+                break;
+            }
+            addedAmountAllowed += QBUnit.QUANTA_VOLUME;
+            if(timeNeed == timeLeft) break;
+            baseLayer++;
+        }
+        return addedAmountAllowed;
     }
 
     /**
      * 计算土壤在被动渗出下的理想出水量
      * @param humidity 当前的湿度 0-4
-     * @param impetus 有效流强，计算前压强要先扣掉 {@link #基质吸力函数(int)}，需要正值
+     * @param pulse 流强脉冲
      * @return 理想出水量，单位 QB
      */
-    public final long 被动渗出水量函数(final int humidity, final float impetus){
-        return (long) (导水率函数(humidity) * impetus);
+    public final long 计算被动渗出允许水量(final int humidity, final long pulse){
+        long drainedAmountAllowed = 0L;
+        int baseLayer = humidity;
+        float timeLeft = ImpetusPulse.time(pulse);
+        while (baseLayer > 0 && timeLeft > 0f){
+            final float pressure = (float) (Math.abs(ImpetusPulse.pressure(pulse)) - 基质吸力函数(baseLayer));
+            if(pressure <= 0f) break;
+            final double rate = (导水率函数(baseLayer) * pressure);
+            final double timeNeed = QBUnit.QUANTA_VOLUME_DOUBLE / rate;
+            if(timeNeed > timeLeft){
+                drainedAmountAllowed += (long) (rate * timeLeft);
+                break;
+            }
+            drainedAmountAllowed += QBUnit.QUANTA_VOLUME;
+            if(timeNeed == timeLeft) break;
+            baseLayer--;
+        }
+        return drainedAmountAllowed;
     }
 
     /**

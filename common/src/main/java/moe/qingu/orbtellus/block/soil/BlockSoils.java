@@ -37,6 +37,7 @@ import moe.qingu.orbtellus.api.laminarifer.ILaminarifer;
 import moe.qingu.orbtellus.api.laminarifer.ImpetusPulse;
 import moe.qingu.orbtellus.api.laminarifer.Laminarifers;
 import moe.qingu.orbtellus.api.fluid.unit.QBUnit;
+import moe.qingu.orbtellus.api.laminarifer.flow.source.FlowSources;
 import moe.qingu.orbtellus.api.laminarifer.request.ExtractLaminariferRequest;
 import moe.qingu.orbtellus.api.util.AtmosphereUtil;
 import moe.qingu.orbtellus.api.util.annotation.MultiThread;
@@ -56,6 +57,7 @@ import net.minecraft.block.BlockCauldron;
 import net.minecraft.block.BlockLiquid;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
@@ -292,9 +294,15 @@ public final class BlockSoils { //unfinished todo
         final Item item = stack.getItem();
         if(moisture >=4) return false;
         if (item == Items.POTIONITEM && PotionUtils.getPotionFromItem(stack) == PotionTypes.WATER) {
+            worldIn.playSound(null, pos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
             if(!worldIn.isRemote){
-                worldIn.playSound(null, pos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                final long left = QBUnit.BOTTLE_VOLUME - Laminarifers.addAmountInQB($土壤,worldIn,pos,state,FluidRegistry.WATER,null,QBUnit.BOTTLE_VOLUME,true,0L,$土壤.getSoil(state),BlockFlagModifiers.KEEP);
+                final float pressure = (float) (playerIn.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue()
+                        * AtmosphereUtil.Constants.重力加速度);
+                final long left = QBUnit.BOTTLE_VOLUME -
+                        Laminarifers.addAmountInQB($土壤,worldIn,pos,state,
+                                FluidRegistry.WATER,null,QBUnit.BOTTLE_VOLUME,true,
+                                ImpetusPulse.of(pressure, 5f), FlowSources.PLAYER, //为了游戏性，5 kgt是一个不错的选择
+                                BlockFlagModifiers.KEEP);
 
                 if(left > 0 && FluidUnit.sample(worldIn.rand, left, QBUnit.BOTTLE_VOLUME) != 0L) return true;
 

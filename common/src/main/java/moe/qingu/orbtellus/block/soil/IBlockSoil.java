@@ -172,16 +172,7 @@ public interface IBlockSoil extends IBlockStateLaminarifer {
         final long addedAmountMax = QuantaUnit.toQB(addedLayerMax);
         final Soil soil = getSoil(state);
 
-        long addedAmountAllowed = 0L;
-        int baseLayer = curLayer;
-        while (baseLayer < 4){
-            final float pressure = (float) (Math.abs(ImpetusPulse.pressure(pulse)) + soil.进水吸力函数(baseLayer));
-            if(pressure <= 0f) break;
-            final float impetus = pressure * Math.abs(ImpetusPulse.time(pulse));
-            addedAmountAllowed += Math.min(soil.主动渗入水量函数(baseLayer, impetus), QBUnit.QUANTA_VOLUME);
-            baseLayer++;
-        }
-
+        final long addedAmountAllowed = soil.计算主动渗入允许水量(curLayer, pulse);
         if(addedAmountAllowed <= 0L) return 0L;
 
         final long addedLayerFact = QBUnit.sampleQuanta(world.rand, Math.min(addedAmountAllowed,addedAmountMax));
@@ -212,16 +203,7 @@ public interface IBlockSoil extends IBlockStateLaminarifer {
         final long drainedAmountMax = QuantaUnit.toQB(drainedLayerMax);
         final Soil soil = getSoil(state);
 
-        long drainedAmountAllowed = 0L;
-        int baseLayer = curLayer;
-        while (baseLayer > 0){
-            final float pressure = (float) (Math.abs(ImpetusPulse.pressure(pulse)) - soil.基质吸力函数(baseLayer));
-            if(pressure <= 0f) break;
-            final float impetus = pressure * Math.abs(ImpetusPulse.time(pulse));
-            drainedAmountAllowed += Math.min(soil.被动渗出水量函数(baseLayer, impetus),QBUnit.QUANTA_VOLUME);
-            baseLayer--;
-        }
-
+        final long drainedAmountAllowed = soil.计算被动渗出允许水量(curLayer, pulse);
         if(drainedAmountAllowed <= 0L) return 0L;
 
         final long drainedLayerFact = QBUnit.sampleQuanta(world.rand, Math.min(drainedAmountAllowed,drainedAmountMax));
