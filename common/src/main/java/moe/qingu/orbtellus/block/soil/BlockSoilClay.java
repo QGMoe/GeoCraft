@@ -31,7 +31,7 @@ import moe.qingu.orbtellus.geography.soil.OTCSoil;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import moe.qingu.orbtellus.geography.soil.BlockSoilType;
+import moe.qingu.orbtellus.geography.soil.OTCSoilType;
 
 import javax.annotation.Nonnull;
 
@@ -44,7 +44,7 @@ import static moe.qingu.orbtellus.api.block.BlockProperties.HUMIDITY;
  */
 public class BlockSoilClay extends BlockSoilExtends.Clay implements IBlockSoil {
 
-    protected final OTCSoil soil = new OTCSoil(BlockSoilType.CLAY);
+    protected final OTCSoil soil = new OTCSoil(OTCSoilType.CLAY);
 
     public BlockSoilClay(){
         this.setTickRandomly(true);

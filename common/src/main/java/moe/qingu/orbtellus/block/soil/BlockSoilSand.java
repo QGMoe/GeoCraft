@@ -28,13 +28,14 @@
 package moe.qingu.orbtellus.block.soil;
 
 import moe.qingu.orbtellus.geography.soil.OTCSoil;
+import moe.qingu.orbtellus.geography.soil.OTCSoilSand;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import moe.qingu.orbtellus.geography.soil.BlockSoilType;
+import moe.qingu.orbtellus.geography.soil.OTCSoilType;
 
 import javax.annotation.Nonnull;
 import java.util.Random;
@@ -46,7 +47,7 @@ import static moe.qingu.orbtellus.api.block.BlockProperties.HUMIDITY;
  */
 public class BlockSoilSand extends BlockSoilExtends.Sand implements IBlockSoil {
 
-    protected final OTCSoil sand = new OTCSoil(BlockSoilType.SAND);
+    protected final OTCSoilSand sand = new OTCSoilSand(OTCSoilType.SAND);
 
     public BlockSoilSand(){
         this.setTickRandomly(true);

@@ -36,7 +36,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import moe.qingu.orbtellus.api.block.IBlockFalling;
-import moe.qingu.orbtellus.geography.soil.BlockSoilType;
+import moe.qingu.orbtellus.geography.soil.OTCSoilType;
 
 import javax.annotation.Nonnull;
 import java.util.Random;
@@ -48,7 +48,7 @@ import static moe.qingu.orbtellus.api.block.BlockProperties.HUMIDITY;
  */
 public class BlockSoilGrassPath extends BlockSoilExtends.GrassPath implements IBlockSoil, IBlockFalling {
 
-    protected final OTCSoil grassPath = new OTCSoil(BlockSoilType.GRASS_PATH);
+    protected final OTCSoil grassPath = new OTCSoil(OTCSoilType.GRASS_PATH);
 
     public BlockSoilGrassPath(){
         this.setTickRandomly(true);

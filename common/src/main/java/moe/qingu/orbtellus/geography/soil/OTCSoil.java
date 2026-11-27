@@ -30,18 +30,27 @@ package moe.qingu.orbtellus.geography.soil;
 import javax.annotation.Nonnull;
 
 public class OTCSoil extends Soil{ //todo
-    public final @Nonnull BlockSoilType type;
+    public final @Nonnull OTCSoilType type;
     protected double $基础黏聚力; //kPa，干土壤自身颗粒的黏聚力
 
-    public OTCSoil(final @Nonnull BlockSoilType type) {
+    public OTCSoil(final @Nonnull OTCSoilType type) {
         this.type = type;
+        this.$基础黏聚力  = type.$基础黏聚力;
+        this.$孔隙大小 = type.$孔隙大小;
+        this.$孔隙分布 = type.$孔隙分布;
+        this.$孔隙连通度 = type.$孔隙连通度;
     }
 
     public final double 稳定度函数(final int humidity){
         return $基础黏聚力 * (1d - humidity / 4d) + 吸力应力函数(humidity);
     }
 
-    public final boolean isStable(final int humidity){
-        return 稳定度函数(humidity) >= 0.3d; //暂定
+    public boolean isStable(final int humidity){
+        return 稳定度函数(humidity) >= 4.5d; //暂定
+    }
+
+    @Nonnull
+    public final OTCSoilType getOTCType() {
+        return type;
     }
 }

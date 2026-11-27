@@ -109,7 +109,7 @@ public class Soil implements IFlowInitiator<Soil> {
         return _毛细吸力系数_ / $孔隙大小 *Math.exp($孔隙分布 *Q);
     }
 
-    public final double 进水阈值函数(final int humidity){ //kPa
+    public final double 进水吸力函数(final int humidity){ //kPa
         return 基质吸力函数(humidity)* _毛细滞后比_;
     }
 
@@ -118,7 +118,7 @@ public class Soil implements IFlowInitiator<Soil> {
     /**
      * 计算土壤在主动渗入下的理想进水量
      * @param humidity 当前的湿度 0-4
-     * @param impetus 有效流强，计算前压强要先扣掉 {@link #进水阈值函数(int)}，需要正值，单位 Bd
+     * @param impetus 有效流强，计算前压强要先扣掉 {@link #进水吸力函数(int)}，需要正值，单位 Bd
      * @return 理想进水量，单位 QB
      */
     public final long 主动渗入水量函数(final int humidity, final float impetus){
@@ -145,7 +145,7 @@ public class Soil implements IFlowInitiator<Soil> {
         final int yVec = facing.getDirectionVec().getY();
         final double gravity = yVec == 0? -_重力压强_ / 2d: yVec * _重力压强_;
 
-        final double $吸入压 = 进水阈值函数(humidity) + gravity;
+        final double $吸入压 = 进水吸力函数(humidity) + gravity;
         if($吸入压 > 0d){
             final double left = (4 - humidity) * QBUnit.QUANTA_VOLUME_DOUBLE;
             final double amount = Math.min(left, 导水率函数(4) * $吸入压 * _抽签刻期望间隔_);

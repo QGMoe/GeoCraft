@@ -30,6 +30,7 @@ package moe.qingu.orbtellus.block.soil;
 import moe.qingu.orbtellus.api.atmosphere.AtmosphereSystemManager;
 import moe.qingu.orbtellus.api.atmosphere.accessor.IAtmosphereAccessor;
 import moe.qingu.orbtellus.api.fluid.StateOfMatter;
+import moe.qingu.orbtellus.api.fluid.unit.FluidUnit;
 import moe.qingu.orbtellus.api.fluid.unit.MillibucketUnit;
 import moe.qingu.orbtellus.api.fluidphysics.FluidPhysicsDesign;
 import moe.qingu.orbtellus.api.laminarifer.ILaminarifer;
@@ -289,19 +290,27 @@ public final class BlockSoils { //unfinished todo
         if(stack.isEmpty()) return false;
         final int moisture = (int) $土壤.getLayers(state,FluidRegistry.WATER,null);
         final Item item = stack.getItem();
-        if(moisture >2) return false;
+        if(moisture >=4) return false;
         if (item == Items.POTIONITEM && PotionUtils.getPotionFromItem(stack) == PotionTypes.WATER) {
-            if (!playerIn.capabilities.isCreativeMode) {
-                ItemStack bottleStack = new ItemStack(Items.GLASS_BOTTLE);
-                playerIn.setHeldItem(hand, bottleStack);
+            if(!worldIn.isRemote){
+                worldIn.playSound(null, pos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                final long left = QBUnit.BOTTLE_VOLUME - Laminarifers.addAmountInQB($土壤,worldIn,pos,state,FluidRegistry.WATER,null,QBUnit.BOTTLE_VOLUME,true,0L,$土壤.getSoil(state),BlockFlagModifiers.KEEP);
 
-                if (playerIn instanceof EntityPlayerMP) {
-                    ((EntityPlayerMP)playerIn).sendContainerToPlayer(playerIn.inventoryContainer);
+                if(left > 0 && FluidUnit.sample(worldIn.rand, left, QBUnit.BOTTLE_VOLUME) != 0L) return true;
+
+                if (!playerIn.capabilities.isCreativeMode) {
+                    stack.shrink(1);
+                    if(stack.isEmpty()){
+                        ItemStack bottleStack = new ItemStack(Items.GLASS_BOTTLE);
+                        playerIn.setHeldItem(hand, bottleStack);
+                    }
+
+                    if (playerIn instanceof EntityPlayerMP) {
+                        ((EntityPlayerMP)playerIn).sendContainerToPlayer(playerIn.inventoryContainer);
+                    }
                 }
             }
 
-            worldIn.playSound(null, pos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
-            Laminarifers.addAmountInQB($土壤,worldIn,pos,state,FluidRegistry.WATER,null,QBUnit.BOTTLE_VOLUME,true,0L,$土壤.getSoil(state),BlockFlagModifiers.KEEP);
             return true;
         }
         return false;

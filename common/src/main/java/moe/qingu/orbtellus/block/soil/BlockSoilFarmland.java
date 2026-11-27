@@ -46,7 +46,7 @@ import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import moe.qingu.orbtellus.api.block.IBlockFalling;
-import moe.qingu.orbtellus.geography.soil.BlockSoilType;
+import moe.qingu.orbtellus.geography.soil.OTCSoilType;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -58,7 +58,7 @@ import java.util.Random;
 public class BlockSoilFarmland extends BlockFarmland implements IBlockSoil, IBlockFalling {
 
     protected final ThreadLocal<Boolean> isRandomTick = ThreadLocal.withInitial(()->Boolean.FALSE);
-    protected final OTCSoil farmland = new OTCSoil(BlockSoilType.FARMLAND);
+    protected final OTCSoil farmland = new OTCSoil(OTCSoilType.FARMLAND);
 
     public BlockSoilFarmland(){
         this.setSoundType(SoundType.GROUND);

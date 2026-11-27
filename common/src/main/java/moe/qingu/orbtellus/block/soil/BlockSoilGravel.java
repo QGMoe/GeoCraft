@@ -34,7 +34,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import moe.qingu.orbtellus.geography.soil.BlockSoilType;
+import moe.qingu.orbtellus.geography.soil.OTCSoilType;
 
 import javax.annotation.Nonnull;
 
@@ -47,7 +47,7 @@ import static moe.qingu.orbtellus.api.block.BlockProperties.HUMIDITY;
  */
 public class BlockSoilGravel extends BlockSoilExtends.Gravel implements IBlockSoil {
 
-    protected final OTCSoil gravel = new OTCSoil(BlockSoilType.GRAVEL);
+    protected final OTCSoil gravel = new OTCSoil(OTCSoilType.GRAVEL);
 
     public BlockSoilGravel(){
         this.setTickRandomly(true);

@@ -51,7 +51,7 @@ import moe.qingu.orbtellus.api.event.player.UseSpadeEvent;
 import moe.qingu.orbtellus.api.setting.GeoSoilSetting;
 import moe.qingu.orbtellus.block.soil.IBlockSoil;
 import moe.qingu.orbtellus.configs.SoilConfig;
-import moe.qingu.orbtellus.geography.soil.BlockSoilType;
+import moe.qingu.orbtellus.geography.soil.OTCSoilType;
 
 import javax.annotation.Nonnull;
 import java.util.Arrays;
@@ -149,6 +149,6 @@ public final class SoilEventHandler {
             if(state == null) continue;
             GeoSoilSetting.setBiomeWaterProtectionBlock(biome,state);
         }
-        Arrays.stream(BlockSoilType.values()).forEach(BlockSoilType::init);
+        Arrays.stream(OTCSoilType.values()).forEach(OTCSoilType::init);
     }
 }

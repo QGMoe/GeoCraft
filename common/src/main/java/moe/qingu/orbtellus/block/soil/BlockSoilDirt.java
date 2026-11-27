@@ -36,7 +36,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import moe.qingu.orbtellus.api.block.IBlockFalling;
-import moe.qingu.orbtellus.geography.soil.BlockSoilType;
+import moe.qingu.orbtellus.geography.soil.OTCSoilType;
 
 import javax.annotation.Nonnull;
 import java.util.Random;
@@ -49,9 +49,9 @@ import static moe.qingu.orbtellus.api.block.BlockProperties.HUMIDITY;
  */
 public class BlockSoilDirt extends BlockSoilExtends.Dirt implements IBlockSoil, IBlockFalling {
 
-    protected final OTCSoil dirt = new OTCSoil(BlockSoilType.DIRT);
-    protected final OTCSoil coarseDirt = new OTCSoil(BlockSoilType.COARSE_DIRT);
-    protected final OTCSoil podzol = new OTCSoil(BlockSoilType.PODZOL);
+    protected final OTCSoil dirt = new OTCSoil(OTCSoilType.DIRT);
+    protected final OTCSoil coarseDirt = new OTCSoil(OTCSoilType.COARSE_DIRT);
+    protected final OTCSoil podzol = new OTCSoil(OTCSoilType.PODZOL);
 
     public BlockSoilDirt(){
         this.setTickRandomly(true);

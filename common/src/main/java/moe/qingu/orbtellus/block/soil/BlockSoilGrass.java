@@ -39,7 +39,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import moe.qingu.orbtellus.api.block.IBlockFalling;
 import moe.qingu.orbtellus.api.util.math.vec.MBlockPos;
-import moe.qingu.orbtellus.geography.soil.BlockSoilType;
+import moe.qingu.orbtellus.geography.soil.OTCSoilType;
 
 import javax.annotation.Nonnull;
 import java.util.Random;
@@ -52,7 +52,7 @@ import static moe.qingu.orbtellus.api.block.BlockProperties.HUMIDITY;
  */
 public class BlockSoilGrass extends BlockSoilExtends.Grass implements IBlockSoil, IBlockFalling {
     private final ThreadLocal<Boolean> isRandomTick = ThreadLocal.withInitial(()-> Boolean.FALSE);
-    private final OTCSoil grass = new OTCSoil(BlockSoilType.GRASS);
+    private final OTCSoil grass = new OTCSoil(OTCSoilType.GRASS);
 
     @Override
     public void updateTick(@Nonnull final World worldIn, @Nonnull final BlockPos pos, @Nonnull final IBlockState state, @Nonnull final Random rand) {

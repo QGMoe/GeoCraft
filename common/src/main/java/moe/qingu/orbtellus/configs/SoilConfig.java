@@ -41,7 +41,6 @@ import moe.qingu.orbtellus.api.configs.value.map.entry.ConfigEntry;
 import moe.qingu.orbtellus.api.configs.value.minecraft.ConfigurableBiome;
 import moe.qingu.orbtellus.api.configs.value.minecraft.ConfigurableBlockState;
 import moe.qingu.orbtellus.api.soil.SoilSystem;
-import moe.qingu.orbtellus.geography.soil.BlockSoilType;
 
 import javax.annotation.Nonnull;
 
@@ -135,60 +134,4 @@ public final class SoilConfig {
     //*********************
 
     public static final ConfigCategory CATEGORY_SOIL_WATER = CATEGORY_SOIL.getChildCategory("water");
-
-    @GeoConfig.Support(since = "0.1")
-    @GeoConfig.Fixed
-    @Config.RequiresMcRestart
-    @Config.Comment("各种土壤的最大持水量\nMax water-holding capacity for each soil type.")
-    @GeoConfig.ValueComment("土壤的最大持水量。含水量超过该值时，土壤中的水分将有流动的趋势。这还会使得部分种类的土壤受重力影响而下落。\n" +
-            "Max water-holding capacity. When moisture exceeds this value, water in the soil tends to flow. This also causes certain soil types to fall under gravity.")
-    public static final ConfigMap<BlockSoilType,Integer> STABLE_HUMIDITY =
-            new ConfigMap<>(CATEGORY_SOIL_WATER, "stableHumidityValues",BlockSoilType::getInstanceByString,Integer::parseInt,
-                    new ConfigEntry<>(BlockSoilType.DIRT,2),
-                    new ConfigEntry<>(BlockSoilType.COARSE_DIRT,1),
-                    new ConfigEntry<>(BlockSoilType.PODZOL,1),
-                    new ConfigEntry<>(BlockSoilType.GRASS,3),
-                    new ConfigEntry<>(BlockSoilType.GRASS_PATH,3),
-                    new ConfigEntry<>(BlockSoilType.SAND,1),
-                    new ConfigEntry<>(BlockSoilType.GRAVEL,0),
-                    new ConfigEntry<>(BlockSoilType.FARMLAND,1),
-                    new ConfigEntry<>(BlockSoilType.CLAY,4)
-            ).setKeyClass(BlockSoilType.class).setValueClass(Integer.class);
-
-    @GeoConfig.Support(since = "0.1")
-    @GeoConfig.Fixed
-    @Config.RequiresMcRestart
-    @Config.Comment("地表径流在一次下渗尝试中下渗到指定土壤类型的概率\nProbability of surface runoff infiltrating into the specified soil type per infiltration attempt.")
-    @GeoConfig.ValueComment("一个概率,取值范围[0,1]。\nA probability value in the range [0, 1].")
-    public static final ConfigMap<BlockSoilType,Double> FLOW_IN_POSSIBILITY =
-            new ConfigMap<>(CATEGORY_SOIL_WATER, "possibilityForCurrentsToInfiltrate",BlockSoilType::getInstanceByString,Double::parseDouble,
-                    new ConfigEntry<>(BlockSoilType.DIRT,0.3),
-                    new ConfigEntry<>(BlockSoilType.COARSE_DIRT,0.4),
-                    new ConfigEntry<>(BlockSoilType.PODZOL,0.4),
-                    new ConfigEntry<>(BlockSoilType.GRASS,0.5),
-                    new ConfigEntry<>(BlockSoilType.GRASS_PATH,0.4),
-                    new ConfigEntry<>(BlockSoilType.SAND,0.7),
-                    new ConfigEntry<>(BlockSoilType.GRAVEL,0.9),
-                    new ConfigEntry<>(BlockSoilType.FARMLAND,0.5),
-                    new ConfigEntry<>(BlockSoilType.CLAY,0.1)
-            ).setKeyClass(BlockSoilType.class).setValueClass(Double.class);
-
-    @GeoConfig.Support(since = "0.1")
-    @Config.RequiresMcRestart
-    @GeoConfig.Fixed
-    @Config.Comment("大气降雨在一次下渗尝试中下渗到指定土壤类型的概率\nProbability of rainfall infiltrating into the specified soil type per infiltration attempt.")
-    @GeoConfig.ValueComment("一个概率,取值范围[0,1]。\nA probability value in the range [0, 1].")
-    public static final ConfigMap<BlockSoilType,Double> RAIN_IN_POSSIBILITY =
-            new ConfigMap<>(CATEGORY_SOIL_WATER,
-                    "possibilityForRainToInfiltrate",BlockSoilType::getInstanceByString,Double::parseDouble,
-                    new ConfigEntry<>(BlockSoilType.DIRT,1d),
-                    new ConfigEntry<>(BlockSoilType.COARSE_DIRT,1d),
-                    new ConfigEntry<>(BlockSoilType.PODZOL,1d),
-                    new ConfigEntry<>(BlockSoilType.GRASS,1d),
-                    new ConfigEntry<>(BlockSoilType.GRASS_PATH,1d),
-                    new ConfigEntry<>(BlockSoilType.SAND,1d),
-                    new ConfigEntry<>(BlockSoilType.GRAVEL,1d),
-                    new ConfigEntry<>(BlockSoilType.FARMLAND,1d),
-                    new ConfigEntry<>(BlockSoilType.CLAY,0.5)
-            ).setKeyClass(BlockSoilType.class).setValueClass(Double.class);
 }
