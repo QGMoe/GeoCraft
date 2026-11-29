@@ -43,7 +43,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import moe.qingu.orbtellus.block.soil.IBlockSoil;
+import moe.qingu.orbtellus.api.soil.IBlockSoil;
 
 import static moe.qingu.orbtellus.api.block.BlockProperties.HUMIDITY;
 

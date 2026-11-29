@@ -27,9 +27,9 @@
 
 package moe.qingu.orbtellus.geography.fluidphysics.finite.flow;
 
-import moe.qingu.orbtellus.api.laminarifer.LaminariferModelBuffer;
-import moe.qingu.orbtellus.api.laminarifer.flow.AverageFlow;
-import moe.qingu.orbtellus.api.laminarifer.flow.source.FlowSources;
+import moe.qingu.orbtellus.laminarifer.LaminariferModelBuffer;
+import moe.qingu.orbtellus.laminarifer.flow.AverageFlow;
+import moe.qingu.orbtellus.laminarifer.flow.source.FlowSources;
 import moe.qingu.orbtellus.api.world.tick.scheduler.BlockTickScheduler;
 import net.minecraft.block.*;
 import net.minecraft.block.material.Material;
@@ -41,11 +41,11 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.IFluidBlock;
-import moe.qingu.orbtellus.api.laminarifer.ILaminarifer;
+import moe.qingu.orbtellus.laminarifer.ILaminarifer;
 import moe.qingu.orbtellus.api.util.FluidUtil;
 import moe.qingu.orbtellus.api.util.annotation.ThreadOnly;
 import moe.qingu.orbtellus.api.util.annotation.ThreadType;
-import moe.qingu.orbtellus.api.util.math.vec.MBlockPos;
+import moe.qingu.orbtellus.laminarifer.util.math.vec.MBlockPos;
 import moe.qingu.orbtellus.configs.FluidPhysicsConfig;
 import moe.qingu.orbtellus.geography.fluidphysics.pressure.FluidPressureSearchManager;
 import moe.qingu.orbtellus.geography.fluidphysics.pressure.task.IFluidPressureSearchTaskResult;

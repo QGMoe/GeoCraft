@@ -28,7 +28,7 @@
 package moe.qingu.orbtellus.mixin.finite.compat.immersiveengineering;
 
 import blusunrize.immersiveengineering.common.util.Utils;
-import moe.qingu.orbtellus.api.fluid.unit.MillibucketUnit;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.MillibucketUnit;
 import net.minecraft.block.Block;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;

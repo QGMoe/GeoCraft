@@ -27,9 +27,11 @@
 
 package moe.qingu.orbtellus.geography.soil;
 
+import moe.qingu.orbtellus.api.soil.Soil;
+
 import javax.annotation.Nonnull;
 
-public class OTCSoil extends Soil{ //todo
+public class OTCSoil extends Soil { //todo
     public final @Nonnull OTCSoilType type;
     protected double $基础黏聚力; //kPa，干土壤自身颗粒的黏聚力
 

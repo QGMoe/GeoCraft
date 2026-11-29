@@ -29,7 +29,7 @@
  * @since 0.1
  * @author QiguaiAAAA
  */
-@API(apiVersion = OrbTellusAPI.API_VERSION_NAME,owner = OrbTellusAPI.MODID,provides = OrbTellusAPI.PROVIDERS)
+@API(apiVersion = OrbTellusAPI.API_VERSION_NAME,owner = OrbTellusAPI.REQUIRE,provides = OrbTellusAPI.PROVIDERS)
 package moe.qingu.orbtellus.api;
 
 import net.minecraftforge.fml.common.API;

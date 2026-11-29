@@ -52,7 +52,7 @@ import java.util.Set;
  * @author QGMoe
  */
 public abstract class BlockTickScheduler implements ICapabilityProvider {
-    public static final ResourceLocation ID = new ResourceLocation(OrbTellusAPI.MODID,"block_tick_scheduler");
+    public static final ResourceLocation ID = new ResourceLocation(OrbTellusAPI.REQUIRE,"block_tick_scheduler");
     public static @CapabilityInject(BlockTickScheduler.class) Capability<BlockTickScheduler> BLOCK_TICK_SCHEDULER;
     private static final Int2ObjectOpenHashMap<BlockTickScheduler> schedulers = new Int2ObjectOpenHashMap<>();
     protected final World world;

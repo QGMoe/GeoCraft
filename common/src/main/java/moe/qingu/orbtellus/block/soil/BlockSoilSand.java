@@ -27,6 +27,7 @@
 
 package moe.qingu.orbtellus.block.soil;
 
+import moe.qingu.orbtellus.api.soil.IBlockSoil;
 import moe.qingu.orbtellus.geography.soil.OTCSoil;
 import moe.qingu.orbtellus.geography.soil.OTCSoilSand;
 import net.minecraft.block.state.IBlockState;

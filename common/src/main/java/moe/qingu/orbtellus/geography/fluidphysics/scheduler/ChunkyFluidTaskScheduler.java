@@ -37,7 +37,7 @@ import moe.qingu.orbtellus.api.fluidphysics.task.FluidTaskRegistry;
 import moe.qingu.orbtellus.api.fluidphysics.task.IFluidTask;
 import moe.qingu.orbtellus.api.util.annotation.ThreadOnly;
 import moe.qingu.orbtellus.api.util.annotation.ThreadType;
-import moe.qingu.orbtellus.api.util.math.vec.MBlockPos;
+import moe.qingu.orbtellus.laminarifer.util.math.vec.MBlockPos;
 import moe.qingu.orbtellus.configs.FluidPhysicsConfig;
 import moe.qingu.orbtellus.handler.CapabilityHandler;
 import moe.qingu.orbtellus.world.scheduler.ChunkyScheduledData;

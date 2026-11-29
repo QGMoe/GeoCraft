@@ -62,7 +62,7 @@ import java.util.Random;
  * @author QGMoe
  */
 public abstract class FluidTaskScheduler implements ICapabilityProvider {
-    public static final ResourceLocation ID = new ResourceLocation(OrbTellusAPI.MODID,"fluid_task_scheduler");
+    public static final ResourceLocation ID = new ResourceLocation(OrbTellusAPI.REQUIRE,"fluid_task_scheduler");
     public static @CapabilityInject(FluidTaskScheduler.class) Capability<FluidTaskScheduler> FLUID_TASK_SCHEDULER;
     private static final Int2ObjectOpenHashMap<FluidTaskScheduler> schedulers = new Int2ObjectOpenHashMap<>();
     protected final World world;

@@ -27,7 +27,7 @@
 
 package moe.qingu.orbtellus.world.gen;
 
-import moe.qingu.orbtellus.api.util.modifier.BlockFlagModifier;
+import moe.qingu.orbtellus.laminarifer.util.modifier.BlockFlagModifier;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -43,12 +43,12 @@ import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fml.common.IWorldGenerator;
-import moe.qingu.orbtellus.api.laminarifer.ILaminarifer;
+import moe.qingu.orbtellus.laminarifer.ILaminarifer;
 import moe.qingu.orbtellus.api.event.EventFactory;
 import moe.qingu.orbtellus.api.setting.GeoSoilSetting;
 import moe.qingu.orbtellus.api.util.FluidUtil;
-import moe.qingu.orbtellus.api.util.math.vec.MBlockPos;
-import moe.qingu.orbtellus.block.soil.IBlockSoil;
+import moe.qingu.orbtellus.laminarifer.util.math.vec.MBlockPos;
+import moe.qingu.orbtellus.api.soil.IBlockSoil;
 
 import javax.annotation.Nullable;
 import java.util.Random;

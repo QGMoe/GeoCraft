@@ -28,7 +28,7 @@
 package moe.qingu.orbtellus.mixin.finite.compat.ic2;
 
 import ic2.core.util.LiquidUtil;
-import moe.qingu.orbtellus.api.fluid.unit.MillibucketUnit;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.MillibucketUnit;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
 import net.minecraft.block.state.IBlockState;

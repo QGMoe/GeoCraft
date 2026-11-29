@@ -35,7 +35,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import moe.qingu.orbtellus.api.util.math.vec.MBlockPos;
+import moe.qingu.orbtellus.laminarifer.util.math.vec.MBlockPos;
 
 import javax.annotation.Nonnull;
 

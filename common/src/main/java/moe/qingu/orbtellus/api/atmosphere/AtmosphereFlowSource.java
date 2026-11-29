@@ -28,7 +28,7 @@
 package moe.qingu.orbtellus.api.atmosphere;
 
 import com.google.common.annotations.Beta;
-import moe.qingu.orbtellus.api.laminarifer.flow.source.IFlowSource;
+import moe.qingu.orbtellus.laminarifer.flow.source.IFlowSource;
 
 import javax.annotation.Nonnull;
 

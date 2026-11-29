@@ -249,10 +249,10 @@ public final class FluidPhysicsConfig {
     @GeoConfig.Support(since = "0.2.0-beta.4")
     @Config.Comment("当启用 pausePressureSystemWhileChunkSaving 时，使用 MixinExtras 提供的 WrapMethod 功能保证区块保存的整个方法执行时都持有锁。\n" +
             "相比于默认的 Mixin 实现，WrapMethod 的实现可能会导致服务器线程获取锁的频率增加，略微降低游戏性能，但好处是侵入性更低，兼容性更好。\n" +
-            "请注意该功能需要确保你的游戏环境支持 MixinExtras。\n" +
+            "请注意该功能需要确保你的游戏环境支持 MixinExtras，即 MixinBooter 版本至少为 10.0。\n" +
             "When pausePressureSystemWhileChunkSaving is enabled, use WrapMethod from MixinExtras to hold the lock for the entire chunk-saving method.\n" +
             "Compared to the default Mixin implementation, WrapMethod may slightly increase lock acquisition frequency on the server thread, but is less intrusive and more compatible.\n" +
-            "Requires MixinExtras support in your environment.")
+            "Requires MixinExtras support in your environment, which means your MixinBooter should be at least v10.0")
     public static final ConfigBoolean WRAP_MODIFIED_CHUNK_SAVING_METHOD = new ConfigBoolean(CATEGORY_FLUID_PRESSURE_SYSTEM,
             "wrapModifiedChunkSavingMethod",false);
 

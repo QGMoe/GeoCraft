@@ -33,7 +33,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import org.junit.jupiter.api.Test;
-import moe.qingu.orbtellus.api.util.math.vec.MBlockPos;
+import moe.qingu.orbtellus.laminarifer.util.math.vec.MBlockPos;
 
 import static org.junit.jupiter.api.Assertions.*;
 

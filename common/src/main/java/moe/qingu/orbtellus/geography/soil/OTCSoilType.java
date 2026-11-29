@@ -27,6 +27,7 @@
 
 package moe.qingu.orbtellus.geography.soil;
 
+import moe.qingu.orbtellus.api.soil.Soil;
 import moe.qingu.orbtellus.api.util.annotation.EarlyLoaded;
 
 import javax.annotation.Nonnull;

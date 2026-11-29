@@ -36,7 +36,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.fluids.Fluid;
 import moe.qingu.orbtellus.api.util.FluidUtil;
-import moe.qingu.orbtellus.api.util.math.vec.MBlockPos;
+import moe.qingu.orbtellus.laminarifer.util.math.vec.MBlockPos;
 
 import javax.annotation.Nonnull;
 import java.util.Arrays;

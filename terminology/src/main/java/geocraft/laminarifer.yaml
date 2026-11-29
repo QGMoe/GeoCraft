@@ -14,7 +14,7 @@
   定义: "一种能够以竖直方向的层状结构储存一种或多种流体的方块。"
   出处:
     - 链: "https://www.mcmod.cn/item/895381.html"
-    - 类: moe.qingu.orbtellus.api.laminarifer.ILaminarifer
+    - 类: moe.qingu.orbtellus.laminarifer.ILaminarifer
 
 - 中文: "层"
   英文:
@@ -34,7 +34,7 @@
   定义: "用于载流方块底层的高精度流体单位，符号 QB，1 B = 72072000 QB。"
   出处:
     - 链: "https://www.mcmod.cn/item/895382.html"
-    - 类: moe.qingu.orbtellus.api.fluid.unit.QBUnit
+    - 类: moe.qingu.orbtellus.laminarifer.fluid.unit.QBUnit
 
 - 中文: "每方块最大层数"
   英文: "Quanta Per Block"
@@ -61,7 +61,7 @@
   定义: "平均流动中记录一个可流入方向载流方块元数据的对象。"
   出处:
     - 链: "https://www.mcmod.cn/item/919288.html"
-    - 类: moe.qingu.orbtellus.api.laminarifer.flow.FlowChoice
+    - 类: moe.qingu.orbtellus.laminarifer.flow.FlowChoice
 
 - 中文: "雪"
   英文: "Snow"

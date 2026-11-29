@@ -29,7 +29,7 @@ package moe.qingu.orbtellus.world.scheduler.packed;
 
 import moe.qingu.orbtellus.api.util.annotation.ThreadOnly;
 import moe.qingu.orbtellus.api.util.annotation.ThreadType;
-import moe.qingu.orbtellus.api.util.math.vec.MBlockPos;
+import moe.qingu.orbtellus.laminarifer.util.math.vec.MBlockPos;
 import moe.qingu.orbtellus.api.world.tick.scheduler.BlockTickScheduler;
 import moe.qingu.orbtellus.configs.GeneralConfig;
 import moe.qingu.orbtellus.world.scheduler.GeoBlockTickType;

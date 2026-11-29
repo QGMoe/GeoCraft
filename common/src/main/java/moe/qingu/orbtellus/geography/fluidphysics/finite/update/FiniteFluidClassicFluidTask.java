@@ -27,7 +27,7 @@
 
 package moe.qingu.orbtellus.geography.fluidphysics.finite.update;
 
-import moe.qingu.orbtellus.api.laminarifer.Laminarifers;
+import moe.qingu.orbtellus.laminarifer.Laminarifers;
 import moe.qingu.orbtellus.api.world.tick.scheduler.BlockTickScheduler;
 import moe.qingu.orbtellus.geography.fluidphysics.AbstractFluidTask;
 import moe.qingu.orbtellus.geography.fluidphysics.finite.flow.FiniteFlowings;

@@ -49,7 +49,7 @@ import moe.qingu.orbtellus.api.configs.value.minecraft.ConfigurableBlockState;
 import moe.qingu.orbtellus.api.event.player.ExtendedUseHoeEvent;
 import moe.qingu.orbtellus.api.event.player.UseSpadeEvent;
 import moe.qingu.orbtellus.api.setting.GeoSoilSetting;
-import moe.qingu.orbtellus.block.soil.IBlockSoil;
+import moe.qingu.orbtellus.api.soil.IBlockSoil;
 import moe.qingu.orbtellus.configs.SoilConfig;
 import moe.qingu.orbtellus.geography.soil.OTCSoilType;
 

@@ -28,7 +28,7 @@
 package moe.qingu.orbtellus.api.util.math;
 
 import net.minecraft.util.EnumFacing;
-import moe.qingu.orbtellus.api.laminarifer.ILaminarifer;
+import moe.qingu.orbtellus.laminarifer.ILaminarifer;
 
 import javax.annotation.Nullable;
 

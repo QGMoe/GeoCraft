@@ -31,6 +31,7 @@ import moe.qingu.orbtellus.api.OTCFluids;
 import moe.qingu.orbtellus.api.atmosphere.accessor.IAtmosphereAccessor;
 import moe.qingu.orbtellus.api.block.BlockProperties;
 import moe.qingu.orbtellus.api.util.AtmosphereUtil;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.FluidUnit;
 import net.minecraft.block.BlockSnow;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -109,8 +110,8 @@ public final class SnowFlowing {
      * @param world 世界
      * @param pos 位置
      * @param accessor 大气访问器
-     * @param quantaWater 该位置的水量，单位 {@link moe.qingu.orbtellus.api.fluid.unit.FluidUnit#QUANTA}
-     * @param quantaSnow 该位置的雪量，单位 {@link moe.qingu.orbtellus.api.fluid.unit.FluidUnit#QUANTA}
+     * @param quantaWater 该位置的水量，单位 {@link FluidUnit#QUANTA}
+     * @param quantaSnow 该位置的雪量，单位 {@link FluidUnit#QUANTA}
      * @param flags 放置方块的 flags
      * @return 混合状态
      */

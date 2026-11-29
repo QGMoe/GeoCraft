@@ -61,7 +61,11 @@ import moe.qingu.orbtellus.world.storage.GeoDataFile;
 import javax.annotation.Nonnull;
 import java.io.File;
 
-@Mod(modid = OrbTellusCraft.MODID, name = OrbTellusCraft.NAME, version = OrbTellusCraft.VERSION, dependencies = "required:mixinbooter;required:nickelapi@[0.0.5,)",acceptableRemoteVersions = "*",useMetadata = true)
+@Mod(modid = OrbTellusCraft.MODID, name = OrbTellusCraft.NAME, version = OrbTellusCraft.VERSION,
+        dependencies = "required:mixinbooter@[8.9,);"
+                + "required:nickelapi@[0.0.5];"
+                + "required:orbtellus_api@[0.3.6];"
+                + "required:laminarifer@[0.1.0]",acceptableRemoteVersions = "*",useMetadata = true)
 public class OrbTellusCraft {
     public static final String MODID = "geocraft";
     public static final String NAME = "OrbTellusCraft";

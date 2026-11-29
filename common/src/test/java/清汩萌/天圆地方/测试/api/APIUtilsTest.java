@@ -27,9 +27,10 @@
 
 package 清汩萌.天圆地方.测试.api;
 
+import moe.qingu.orbtellus.laminarifer.util.math.LaminariferMathUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import moe.qingu.orbtellus.api.util.APIMathUtil;
+import moe.qingu.orbtellus.api.util.math.APIMathUtil;
 import moe.qingu.orbtellus.api.util.APIUtil;
 import 清汩萌.天圆地方.天圆地方测试;
 
@@ -52,28 +53,28 @@ public class APIUtilsTest {
         public void clampTest(){
 
             // 正常区间
-            Assertions.assertEquals(5, APIMathUtil.clamp(5,1,10));
+            Assertions.assertEquals(5, LaminariferMathUtil.clamp(5,1,10));
 
             // 小于最小值
-            Assertions.assertEquals(1, APIMathUtil.clamp(0,1,10));
+            Assertions.assertEquals(1, LaminariferMathUtil.clamp(0,1,10));
 
             // 大于最大值
-            Assertions.assertEquals(10, APIMathUtil.clamp(20,1,10));
+            Assertions.assertEquals(10, LaminariferMathUtil.clamp(20,1,10));
 
             // 等于边界
-            Assertions.assertEquals(1, APIMathUtil.clamp(1,1,10));
-            Assertions.assertEquals(10, APIMathUtil.clamp(10,1,10));
+            Assertions.assertEquals(1, LaminariferMathUtil.clamp(1,1,10));
+            Assertions.assertEquals(10, LaminariferMathUtil.clamp(10,1,10));
 
             // 负数区间
-            Assertions.assertEquals(-5, APIMathUtil.clamp(-5,-10,10));
-            Assertions.assertEquals(-10, APIMathUtil.clamp(-20,-10,10));
+            Assertions.assertEquals(-5, LaminariferMathUtil.clamp(-5,-10,10));
+            Assertions.assertEquals(-10, LaminariferMathUtil.clamp(-20,-10,10));
 
             // long 极值
             Assertions.assertEquals(Long.MAX_VALUE,
-                    APIMathUtil.clamp(Long.MAX_VALUE,Long.MIN_VALUE,Long.MAX_VALUE));
+                    LaminariferMathUtil.clamp(Long.MAX_VALUE,Long.MIN_VALUE,Long.MAX_VALUE));
 
             Assertions.assertEquals(Long.MIN_VALUE,
-                    APIMathUtil.clamp(Long.MIN_VALUE,Long.MIN_VALUE,Long.MAX_VALUE));
+                    LaminariferMathUtil.clamp(Long.MIN_VALUE,Long.MIN_VALUE,Long.MAX_VALUE));
 
             天圆地方测试.LOGGER.info("clampTest passed");
         }

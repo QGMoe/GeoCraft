@@ -28,10 +28,12 @@
 package moe.qingu.orbtellus.block.finite;
 
 import moe.qingu.orbtellus.api.laminarifer.*;
-import moe.qingu.orbtellus.api.laminarifer.flow.drainer.IFlowDrainer;
-import moe.qingu.orbtellus.api.fluid.QBFluidStack;
-import moe.qingu.orbtellus.api.util.modifier.BlockFlagModifier;
+import moe.qingu.orbtellus.laminarifer.*;
+import moe.qingu.orbtellus.laminarifer.flow.drainer.IFlowDrainer;
+import moe.qingu.orbtellus.laminarifer.fluid.QBFluidStack;
+import moe.qingu.orbtellus.laminarifer.util.modifier.BlockFlagModifier;
 import moe.qingu.orbtellus.geography.snow.SnowFlowing;
+import moe.qingu.orbtellus.laminarifer.util.math.LaminariferMathUtil;
 import net.minecraft.block.BlockStaticLiquid;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -43,9 +45,8 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import moe.qingu.orbtellus.api.OTCFluids;
 import moe.qingu.orbtellus.api.atmosphere.accessor.IAtmosphereAccessor;
-import moe.qingu.orbtellus.api.util.APIMathUtil;
 import moe.qingu.orbtellus.api.util.AtmosphereUtil;
-import moe.qingu.orbtellus.api.fluid.unit.QBUnit;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.QBUnit;
 import moe.qingu.orbtellus.geography.fluidphysics.finite.flow.FiniteFlowingVanilla;
 
 import javax.annotation.Nonnull;
@@ -155,7 +156,7 @@ public interface ILaminariferFiniteLiquid extends IBlockStateLaminarifer, IOpera
         final Fluid current = 天圆地方$getFluid();
         if(fluid == OTCFluids.SNOW && current == FluidRegistry.WATER){
             final int quantaWater = (int) getLayers(state,FluidRegistry.WATER,null);
-            final int actualLayer = (int) APIMathUtil.clamp(layer,0L,8L - quantaWater);
+            final int actualLayer = (int) LaminariferMathUtil.clamp(layer,0L,8L - quantaWater);
             if(actualLayer == 0L) return 0L;
             if(doOperate)
                 try(@Nullable final IAtmosphereAccessor accessor = AtmosphereUtil.getLightedAtmosphereAccessor(world,pos,true)) {
@@ -166,7 +167,7 @@ public interface ILaminariferFiniteLiquid extends IBlockStateLaminarifer, IOpera
         }
         if(fluid != current) return 0L;
         final int currentQuanta = (int) getLayers(state,current,null);
-        final int actualLayer = (int) APIMathUtil.clamp(layer,-currentQuanta,8L-currentQuanta);
+        final int actualLayer = (int) LaminariferMathUtil.clamp(layer,-currentQuanta,8L-currentQuanta);
         if(actualLayer == 0L) return 0L;
         if(doOperate){
             final int flags = BlockFlagModifier.modify(Constants.BlockFlags.DEFAULT,blockFlagsModifier);

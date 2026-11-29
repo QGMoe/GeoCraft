@@ -27,17 +27,16 @@
 
 package moe.qingu.orbtellus.block.snow;
 
-import moe.qingu.orbtellus.api.fluid.QBFluidStack;
-import moe.qingu.orbtellus.api.fluid.unit.FluidUnit;
-import moe.qingu.orbtellus.api.fluid.unit.QuantaUnit;
-import moe.qingu.orbtellus.api.laminarifer.*;
-import moe.qingu.orbtellus.api.laminarifer.flow.drainer.IFlowDrainer;
-import moe.qingu.orbtellus.api.laminarifer.flow.source.FlowSources;
-import moe.qingu.orbtellus.api.laminarifer.request.FillLaminariferRequest;
-import moe.qingu.orbtellus.api.util.APIMathUtil;
-import moe.qingu.orbtellus.api.util.math.vec.MBlockPos;
-import moe.qingu.orbtellus.api.util.modifier.BlockFlagModifier;
-import moe.qingu.orbtellus.geography.soil.Soil;
+import moe.qingu.orbtellus.laminarifer.fluid.QBFluidStack;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.QuantaUnit;
+import moe.qingu.orbtellus.laminarifer.*;
+import moe.qingu.orbtellus.laminarifer.flow.drainer.IFlowDrainer;
+import moe.qingu.orbtellus.laminarifer.flow.source.FlowSources;
+import moe.qingu.orbtellus.laminarifer.request.FillLaminariferRequest;
+import moe.qingu.orbtellus.laminarifer.util.math.vec.MBlockPos;
+import moe.qingu.orbtellus.laminarifer.util.modifier.BlockFlagModifier;
+import moe.qingu.orbtellus.api.soil.Soil;
+import moe.qingu.orbtellus.laminarifer.util.math.LaminariferMathUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSnow;
 import net.minecraft.block.state.BlockFaceShape;
@@ -54,7 +53,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 import moe.qingu.orbtellus.api.OTCFluids;
 import moe.qingu.orbtellus.api.atmosphere.accessor.IAtmosphereAccessor;
 import moe.qingu.orbtellus.api.util.AtmosphereUtil;
-import moe.qingu.orbtellus.api.fluid.unit.QBUnit;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.QBUnit;
 import moe.qingu.orbtellus.geography.snow.SnowFlowing;
 import moe.qingu.orbtellus.util.MiscUtil;
 import moe.qingu.orbtellus.util.fluid.FluidOperationUtil;
@@ -172,14 +171,14 @@ public class BlockSnowFinite extends BlockSnowExtended implements IBlockStateLam
                 if($总层数_存储层<=8){
                     world.setBlockState(pos, Blocks.AIR.getDefaultState(), Constants.BlockFlags.NO_OBSERVERS);
                     final long $总层数_载流层 = $总水量_载流层 + $总雪量_载流层;
-                    final int $采样总量_存储层 = (int) FluidUnit.sample(rand,$总层数_载流层,2L);
-                    final int $采样水量_存储层 = $采样总量_存储层 <= 0? 0 : (int) FluidUnit.sample(rand,$采样总量_存储层 * $总水量_载流层 , $总层数_载流层);
+                    final int $采样总量_存储层 = (int) LaminariferMathUtil.sample(rand,$总层数_载流层,2L);
+                    final int $采样水量_存储层 = $采样总量_存储层 <= 0? 0 : (int) LaminariferMathUtil.sample(rand,$采样总量_存储层 * $总水量_载流层 , $总层数_载流层);
                     SnowFlowing.mixSnowWithWater(world,downPos,accessor,
                             $采样水量_存储层,$采样总量_存储层 - $采样水量_存储层, Constants.BlockFlags.DEFAULT);
                     world.notifyNeighborsRespectDebug(pos, Blocks.AIR, true);
                 }else{
-                    final int $总水量_存储层 = (int) FluidUnit.sample(rand, $总水量_载流层, 2L);
-                    final int $下方水量_存储层 = (int) FluidUnit.sample(rand, 8L * $总水量_存储层, $总层数_存储层); // 总水量 * ( 8 / 总层数 )
+                    final int $总水量_存储层 = (int) LaminariferMathUtil.sample(rand, $总水量_载流层, 2L);
+                    final int $下方水量_存储层 = (int) LaminariferMathUtil.sample(rand, 8L * $总水量_存储层, $总层数_存储层); // 总水量 * ( 8 / 总层数 )
                     final int $上方水量_存储层 = $总水量_存储层 - $下方水量_存储层;
                     final IBlockState newUpState = SnowFlowing.mixSnowWithWater(world, pos, accessor,
                             $上方水量_存储层, $总层数_存储层 - 8 - $上方水量_存储层, Constants.BlockFlags.NO_OBSERVERS);
@@ -201,7 +200,7 @@ public class BlockSnowFinite extends BlockSnowExtended implements IBlockStateLam
         final Random rand = world.rand;
 
         final long $总量_存储层 = ($当前水量_载流层 + $当前雪量_载流层) >> 1;
-        final long $填充水量_存储层 = FluidUnit.sample(rand,$当前水量_载流层,2L);
+        final long $填充水量_存储层 = LaminariferMathUtil.sample(rand,$当前水量_载流层,2L);
 
         final long initState = (QuantaUnit.toQB($填充水量_存储层) & 0xFFFF_FFFFL) | (QuantaUnit.toQB($总量_存储层 - $填充水量_存储层) << 32); // 32 位宽足够
         final long finalState = fillDownByOrder(world,downPos,downState, initState, (float) (QuantaUnit.toFractionalBucket($总量_存储层) * Soil._重力压强_));
@@ -211,7 +210,7 @@ public class BlockSnowFinite extends BlockSnowExtended implements IBlockStateLam
             final long $剩余水量_QB = finalState & 0xFFFF_FFFFL;
             final long $剩余总量_QB = (finalState >>> 32) + $剩余水量_QB;
             final int $采样总量_存储层 = QBUnit.sampleQuantaAsInt(rand, $剩余总量_QB);
-            final int $采样水量_存储层 = $采样总量_存储层 <= 0? 0 : (int) FluidUnit.sample(rand,$采样总量_存储层 * $剩余水量_QB , $剩余总量_QB);
+            final int $采样水量_存储层 = $采样总量_存储层 <= 0? 0 : (int) LaminariferMathUtil.sample(rand,$采样总量_存储层 * $剩余水量_QB , $剩余总量_QB);
             SnowFlowing.mixSnowWithWater(world,pos,accessor, $采样水量_存储层,$采样总量_存储层 - $采样水量_存储层, Constants.BlockFlags.DEFAULT);
         }
         return true;
@@ -306,7 +305,7 @@ public class BlockSnowFinite extends BlockSnowExtended implements IBlockStateLam
 
         final int flags = BlockFlagModifier.modify(Constants.BlockFlags.DEFAULT,blockFlagsModifier);
         final long $当前层数_载流层 = getLayers(state, fluid, nbt);
-        final long $实际变化层数_载流层 = APIMathUtil.clamp($变化层数_载流层, -$当前层数_载流层, getMaxLayers(state, fluid, nbt) - $当前层数_载流层);
+        final long $实际变化层数_载流层 = LaminariferMathUtil.clamp($变化层数_载流层, -$当前层数_载流层, getMaxLayers(state, fluid, nbt) - $当前层数_载流层);
 
         if($实际变化层数_载流层 == 0L) return 0L;
 
@@ -318,8 +317,8 @@ public class BlockSnowFinite extends BlockSnowExtended implements IBlockStateLam
         final int $新水层_存储层;
 
         if($总层数_载流层 > 0L){
-            final long $总层数_存储层 = FluidUnit.sample(world.rand, $总层数_载流层, 2L);
-            $新雪层_存储层 = (int) FluidUnit.sample(world.rand, $总层数_存储层 * $新雪层_载流层, $总层数_载流层);
+            final long $总层数_存储层 = LaminariferMathUtil.sample(world.rand, $总层数_载流层, 2L);
+            $新雪层_存储层 = (int) LaminariferMathUtil.sample(world.rand, $总层数_存储层 * $新雪层_载流层, $总层数_载流层);
             $新水层_存储层 = (int) $总层数_存储层 - $新雪层_存储层;
         }else $新雪层_存储层 = $新水层_存储层 = 0;
 
@@ -348,8 +347,8 @@ public class BlockSnowFinite extends BlockSnowExtended implements IBlockStateLam
         final int $当前雪层_存储层;
         if($总层数_载流层 > 0L){
             final Random rnd = ThreadLocalRandom.current();
-            final long $总层数_存储层 = FluidUnit.sample(rnd, $总层数_载流层, 2L);
-            $当前水层_存储层 = (int) FluidUnit.sample(rnd, $总层数_存储层 * $当前水层_载流层, $总层数_载流层);
+            final long $总层数_存储层 = LaminariferMathUtil.sample(rnd, $总层数_载流层, 2L);
+            $当前水层_存储层 = (int) LaminariferMathUtil.sample(rnd, $总层数_存储层 * $当前水层_载流层, $总层数_载流层);
             $当前雪层_存储层 = (int) $总层数_存储层 - $当前水层_存储层;
         }else $当前水层_存储层 = $当前雪层_存储层 = 0;
 

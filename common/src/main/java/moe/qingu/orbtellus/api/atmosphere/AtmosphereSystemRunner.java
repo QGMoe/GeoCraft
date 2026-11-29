@@ -50,7 +50,7 @@ import static moe.qingu.orbtellus.api.atmosphere.AtmosphereSystemManager.*;
  */
 public final class AtmosphereSystemRunner {
     static {
-        if(Loader.isModLoaded(OrbTellusAPI.MODID)){
+        if(Loader.isModLoaded(OrbTellusAPI.REQUIRE)){
             MinecraftForge.EVENT_BUS.register(AtmosphereSystemRunner.class);
             EventFactory.EVENT_BUS.register(AtmosphereSystemRunner.class);
         }

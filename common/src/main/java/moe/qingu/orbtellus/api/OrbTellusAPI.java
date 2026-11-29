@@ -37,7 +37,7 @@ import moe.qingu.orbtellus.api.util.APIUtil;
 public final class OrbTellusAPI {
     public final static long API_VERSION = 8;
     public final static String API_VERSION_NAME = "0.3.6";
-    public final static String MODID = "geocraft";
-    public final static String PROVIDERS = "OrbTellusAPI";
+    public final static String REQUIRE = "geocraft";
+    public final static String PROVIDERS = "orbtellus_api";
     public final static Logger LOGGER = APIUtil.LOGGER;
 }

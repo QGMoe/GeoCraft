@@ -27,7 +27,7 @@
 
 package moe.qingu.orbtellus.util.wrappers;
 
-import moe.qingu.orbtellus.api.fluid.unit.MillibucketUnit;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.MillibucketUnit;
 import net.minecraft.block.BlockLiquid;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;

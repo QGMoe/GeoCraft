@@ -28,9 +28,9 @@
 package moe.qingu.orbtellus.mixin.common.entity;
 
 import moe.qingu.orbtellus.api.atmosphere.AtmosphereFlowSource;
-import moe.qingu.orbtellus.api.fluid.unit.MillibucketUnit;
-import moe.qingu.orbtellus.api.laminarifer.request.FillLaminariferRequest;
-import moe.qingu.orbtellus.block.soil.IBlockSoil;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.MillibucketUnit;
+import moe.qingu.orbtellus.laminarifer.request.FillLaminariferRequest;
+import moe.qingu.orbtellus.api.soil.IBlockSoil;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -48,11 +48,11 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import moe.qingu.orbtellus.api.laminarifer.ILaminarifer;
+import moe.qingu.orbtellus.laminarifer.ILaminarifer;
 import moe.qingu.orbtellus.api.fluidphysics.FluidPhysicsMode;
 import moe.qingu.orbtellus.api.fluidphysics.FluidPhysicsSystem;
-import moe.qingu.orbtellus.api.fluid.unit.QBUnit;
-import moe.qingu.orbtellus.api.util.math.vec.MBlockPos;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.QBUnit;
+import moe.qingu.orbtellus.laminarifer.util.math.vec.MBlockPos;
 import moe.qingu.orbtellus.geography.fluidphysics.finite.flow.FiniteFlowings;
 import moe.qingu.orbtellus.util.math.MathUtil;
 import moe.qingu.orbtellus.util.wrappers.FiniteBlockLiquidWrapper;
@@ -135,13 +135,14 @@ public abstract class EntityPotionMixin extends EntityThrowable {
     private long 天圆地方$applyOnLaminarifer(final @Nonnull EnumFacing side, final @Nonnull BlockPos pos, final @Nonnull IBlockState state, final long left){
         final Block block = state.getBlock();
         if(block instanceof ILaminarifer){
+            final double speed = Math.sqrt(motionX * motionX + motionY * motionY + motionZ * motionZ);
             try (final FillLaminariferRequest request = 天圆地方$fillRequest.open()){
                 return request.to(world,pos,state)
                         .target((ILaminarifer) block)
                         .specific(FluidRegistry.WATER)
                         .amount(left)
                         .side(side) // 这里压强是流体动压，密度取 1000 kg/m^3 , Pa -> kPa / 1000
-                        .pulse((float) (0.5d * Math.sqrt(motionX * motionX + motionY * motionY + motionZ * motionZ) * 20d), 5f) /// @see moe.qingu.orbtellus.block.soil.BlockSoils#onPlayerUseBottle(IBlockSoil, World, BlockPos, IBlockState, EntityPlayer, EnumHand, EnumFacing, float, float, float)
+                        .pulse((float) (0.5d * speed * speed * 20d), 5f) /// @see moe.qingu.orbtellus.block.soil.BlockSoils#onPlayerUseBottle(IBlockSoil, World, BlockPos, IBlockState, EntityPlayer, EnumHand, EnumFacing, float, float, float)
                         .source(AtmosphereFlowSource.SOURCE)
                         .fill(true);
             }

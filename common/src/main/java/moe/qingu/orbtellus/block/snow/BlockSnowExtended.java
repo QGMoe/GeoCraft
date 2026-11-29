@@ -29,8 +29,8 @@ package moe.qingu.orbtellus.block.snow;
 
 import com.google.common.collect.ImmutableMap;
 import moe.qingu.orbtellus.api.OTCFluids;
-import moe.qingu.orbtellus.api.fluid.unit.MillibucketUnit;
-import moe.qingu.orbtellus.api.laminarifer.AHUnit;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.MillibucketUnit;
+import moe.qingu.orbtellus.laminarifer.AHUnit;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
 import net.minecraft.block.BlockSnow;

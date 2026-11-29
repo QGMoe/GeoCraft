@@ -27,15 +27,17 @@
 
 package moe.qingu.orbtellus.geography.fluidphysics.finite.update;
 
-import moe.qingu.orbtellus.api.fluid.unit.QuantaUnit;
-import moe.qingu.orbtellus.api.laminarifer.LaminariferModelBuffer;
-import moe.qingu.orbtellus.api.laminarifer.Laminarifers;
-import moe.qingu.orbtellus.api.laminarifer.flow.AverageFlow;
-import moe.qingu.orbtellus.api.laminarifer.flow.source.FlowSources;
-import moe.qingu.orbtellus.api.laminarifer.request.FillLaminariferRequest;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.QuantaUnit;
+import moe.qingu.orbtellus.laminarifer.LaminariferModelBuffer;
+import moe.qingu.orbtellus.laminarifer.Laminarifers;
+import moe.qingu.orbtellus.laminarifer.flow.AverageFlow;
+import moe.qingu.orbtellus.laminarifer.flow.source.FlowSources;
+import moe.qingu.orbtellus.laminarifer.request.FillLaminariferRequest;
 import moe.qingu.orbtellus.api.world.tick.scheduler.BlockTickScheduler;
 import moe.qingu.orbtellus.geography.fluidphysics.AbstractFluidTask;
-import moe.qingu.orbtellus.geography.soil.Soil;
+import moe.qingu.orbtellus.api.soil.Soil;
+import moe.qingu.orbtellus.laminarifer.time.McTimeUnit;
+import moe.qingu.orbtellus.laminarifer.util.math.LaminariferMathUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -45,14 +47,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.event.ForgeEventFactory;
-import moe.qingu.orbtellus.api.laminarifer.ILaminarifer;
-import moe.qingu.orbtellus.api.util.APIMathUtil;
+import moe.qingu.orbtellus.laminarifer.ILaminarifer;
 import moe.qingu.orbtellus.api.util.FluidUtil;
-import moe.qingu.orbtellus.api.fluid.unit.QBUnit;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.QBUnit;
 import moe.qingu.orbtellus.api.util.annotation.ThreadOnly;
 import moe.qingu.orbtellus.api.util.annotation.ThreadType;
-import moe.qingu.orbtellus.api.laminarifer.flow.FlowChoice;
-import moe.qingu.orbtellus.api.util.math.vec.MBlockPos;
+import moe.qingu.orbtellus.laminarifer.flow.FlowChoice;
+import moe.qingu.orbtellus.laminarifer.util.math.vec.MBlockPos;
 import moe.qingu.orbtellus.configs.FluidPhysicsConfig;
 import moe.qingu.orbtellus.geography.fluidphysics.pressure.FluidPressureSearchManager;
 import moe.qingu.orbtellus.geography.fluidphysics.finite.flow.FiniteFlowingVanilla;
@@ -142,9 +143,9 @@ public strictfp final class FiniteFluidVanillaFluidTask extends AbstractFluidTas
                             .target((ILaminarifer) blockBelow)
                             .specific(this.fluid).amount(qbToFill)
                             .source(FlowSources.RUNOFF)
-                            .pulse((float) (QuantaUnit.toFractionalBucket(liquidQuanta) * Soil._重力压强_), updateRate / 1000f)
+                            .pulse((float) (QuantaUnit.toFractionalBucket(liquidQuanta) * Soil._重力压强_), McTimeUnit.GAME_TICK.toFractionalSimulationHourAsFloat(updateRate))
                             .fill(true);
-                    newLiquidQuanta = QBUnit.sampleQuantaAsInt(rand,APIMathUtil.clamp(qbToFill - qbFilled,0L,qbToFill));
+                    newLiquidQuanta = QBUnit.sampleQuantaAsInt(rand, LaminariferMathUtil.clamp(qbToFill - qbFilled,0L,qbToFill));
                     if(newLiquidQuanta == liquidQuanta) break verticalFlow;
                     newLiquidMeta = 8 - newLiquidQuanta;
                 }
@@ -205,7 +206,7 @@ public strictfp final class FiniteFluidVanillaFluidTask extends AbstractFluidTas
             flow.at(world,pos)
                     .fluid(this.fluid)
                     .source(FlowSources.RUNOFF)
-                    .pulse(liquidQuanta / 16f * (float) Soil._重力压强_, updateRate / 1000f)
+                    .pulse(liquidQuanta / 16f * (float) Soil._重力压强_, McTimeUnit.GAME_TICK.toFractionalSimulationHourAsFloat(updateRate))
                     .centralModel.currentLayers = liquidQuanta;
             final @Nullable Set<EnumFacing> slopeModeFlowDirections = FluidPhysicsConfig.slopeModeForVanillaWhenOnLiquidsAndQuantaAbove1.getValue()?
                     slopeFlowableDirections:null;//多层坡度模式可用方向

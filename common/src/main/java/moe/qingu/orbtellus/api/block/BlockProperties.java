@@ -30,7 +30,7 @@ package moe.qingu.orbtellus.api.block;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.properties.PropertyInteger;
-import moe.qingu.orbtellus.block.soil.IBlockSoil;
+import moe.qingu.orbtellus.api.soil.IBlockSoil;
 
 /**
  * 本模组的方块{@link IProperty}属性

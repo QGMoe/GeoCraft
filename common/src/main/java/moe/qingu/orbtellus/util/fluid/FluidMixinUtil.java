@@ -34,7 +34,7 @@ import net.minecraftforge.fluids.BlockFluidBase;
 import net.minecraftforge.fluids.BlockFluidFinite;
 import net.minecraftforge.fluids.Fluid;
 import moe.qingu.orbtellus.api.util.FluidUtil;
-import moe.qingu.orbtellus.api.fluid.unit.QBUnit;
+import moe.qingu.orbtellus.laminarifer.fluid.unit.QBUnit;
 import moe.qingu.orbtellus.mixin.common.block.BlockFluidBaseAccessor;
 
 public final class FluidMixinUtil {

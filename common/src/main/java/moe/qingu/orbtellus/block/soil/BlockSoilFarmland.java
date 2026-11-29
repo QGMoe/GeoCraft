@@ -27,7 +27,8 @@
 
 package moe.qingu.orbtellus.block.soil;
 
-import moe.qingu.orbtellus.api.util.modifier.BlockFlagModifier;
+import moe.qingu.orbtellus.api.soil.IBlockSoil;
+import moe.qingu.orbtellus.laminarifer.util.modifier.BlockFlagModifier;
 import moe.qingu.orbtellus.geography.soil.OTCSoil;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFarmland;
