@@ -235,6 +235,7 @@ public class BlockSnowFinite extends BlockSnowExtended implements IBlockStateLam
                         .target((ILaminarifer) downBlock)
                         .specific(SnowFlowing.FILL_ORDER[i])
                         .amount(qb)
+                        .pulse(pressure, 0.005f)
                         .source(FlowSources.RUNOFF)
                         .disableFlags(Constants.BlockFlags.NOTIFY_NEIGHBORS)
                         .enableFlags(Constants.BlockFlags.NO_OBSERVERS)

@@ -140,8 +140,8 @@ public abstract class EntityPotionMixin extends EntityThrowable {
                         .target((ILaminarifer) block)
                         .specific(FluidRegistry.WATER)
                         .amount(left)
-                        .side(side) // 这里压强是流体动压，密度取 1000 kg/m^3
-                        .pulse((float) (500d * Math.sqrt(motionX * motionX + motionY * motionY + motionZ * motionZ) * 20d), 5f) /// @see moe.qingu.orbtellus.block.soil.BlockSoils#onPlayerUseBottle(IBlockSoil, World, BlockPos, IBlockState, EntityPlayer, EnumHand, EnumFacing, float, float, float)
+                        .side(side) // 这里压强是流体动压，密度取 1000 kg/m^3 , Pa -> kPa / 1000
+                        .pulse((float) (0.5d * Math.sqrt(motionX * motionX + motionY * motionY + motionZ * motionZ) * 20d), 5f) /// @see moe.qingu.orbtellus.block.soil.BlockSoils#onPlayerUseBottle(IBlockSoil, World, BlockPos, IBlockState, EntityPlayer, EnumHand, EnumFacing, float, float, float)
                         .source(AtmosphereFlowSource.SOURCE)
                         .fill(true);
             }

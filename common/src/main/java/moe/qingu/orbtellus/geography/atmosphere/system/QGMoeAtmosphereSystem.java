@@ -178,7 +178,7 @@ public abstract class QGMoeAtmosphereSystem extends BaseAtmosphereSystem{
                         .target((ILaminarifer) state.getBlock())
                         .source(AtmosphereFlowSource.SOURCE)
                         .side(EnumFacing.UP)
-                        .pulse(24.5f, 1024f) //先这样
+                        .pulse(24.5f, 1.024f) //先这样
                         .specific(accessor.getTemperature(false) <= TemperatureProperty.ICE_POINT? OTCFluids.SNOW : FluidRegistry.WATER)
                         .test()){
                     final int drained = atmosphere.drainWater(MillibucketUnit.QUANTA_VOLUME_INT,pos,false); //mB
