@@ -35,6 +35,7 @@ import moe.qingu.orbtellus.api.laminarifer.flow.source.FlowSources;
 import moe.qingu.orbtellus.api.laminarifer.request.FillLaminariferRequest;
 import moe.qingu.orbtellus.api.world.tick.scheduler.BlockTickScheduler;
 import moe.qingu.orbtellus.geography.fluidphysics.AbstractFluidTask;
+import moe.qingu.orbtellus.geography.soil.Soil;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -75,7 +76,7 @@ import static net.minecraft.block.BlockLiquid.LEVEL;
  */
 @ThreadOnly(ThreadType.MINECRAFT_SERVER)
 @NotThreadSafe
-public final class FiniteFluidVanillaFluidTask extends AbstractFluidTask {
+public strictfp final class FiniteFluidVanillaFluidTask extends AbstractFluidTask {
     private static final @ThreadOnly(ThreadType.MINECRAFT_SERVER) Set<EnumFacing> slopeFlowableDirections = EnumSet.noneOf(EnumFacing.class);
     private static final @ThreadOnly(ThreadType.MINECRAFT_SERVER) EnumFacing[] slopeFlowDirectionsArr = new EnumFacing[4];
     private static final @ThreadOnly(ThreadType.MINECRAFT_SERVER) Set<EnumFacing> bestFlowDirections = EnumSet.noneOf(EnumFacing.class);
@@ -141,6 +142,7 @@ public final class FiniteFluidVanillaFluidTask extends AbstractFluidTask {
                             .target((ILaminarifer) blockBelow)
                             .specific(this.fluid).amount(qbToFill)
                             .source(FlowSources.RUNOFF)
+                            .pulse((float) (QuantaUnit.toFractionalBucket(liquidQuanta) * Soil._重力压强_), updateRate / 1000f)
                             .fill(true);
                     newLiquidQuanta = QBUnit.sampleQuantaAsInt(rand,APIMathUtil.clamp(qbToFill - qbFilled,0L,qbToFill));
                     if(newLiquidQuanta == liquidQuanta) break verticalFlow;
@@ -203,6 +205,7 @@ public final class FiniteFluidVanillaFluidTask extends AbstractFluidTask {
             flow.at(world,pos)
                     .fluid(this.fluid)
                     .source(FlowSources.RUNOFF)
+                    .pulse(liquidQuanta / 16f * (float) Soil._重力压强_, updateRate / 1000f)
                     .centralModel.currentLayers = liquidQuanta;
             final @Nullable Set<EnumFacing> slopeModeFlowDirections = FluidPhysicsConfig.slopeModeForVanillaWhenOnLiquidsAndQuantaAbove1.getValue()?
                     slopeFlowableDirections:null;//多层坡度模式可用方向

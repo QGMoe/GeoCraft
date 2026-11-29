@@ -51,7 +51,7 @@ import moe.qingu.orbtellus.api.laminarifer.ILaminarifer;
 import moe.qingu.orbtellus.api.event.EventFactory;
 import moe.qingu.orbtellus.api.property.TemperatureProperty;
 import moe.qingu.orbtellus.api.setting.GeoAtmosphereSetting;
-import moe.qingu.orbtellus.geography.atmosphere.QiguaiAtmosphere;
+import moe.qingu.orbtellus.geography.atmosphere.QGMoeAtmosphere;
 import moe.qingu.orbtellus.api.atmosphere.config.CommonAtmosphereSystemInfo;
 import moe.qingu.orbtellus.util.BaseUtil;
 import moe.qingu.orbtellus.util.WaterUtil;
@@ -63,10 +63,10 @@ import java.util.Iterator;
 
 import static moe.qingu.orbtellus.api.util.AtmosphereUtil.Constants.WATER_MELT_LATENT_HEAT_PER_QUANTA;
 
-public abstract class QGAtmosphereSystem extends BaseAtmosphereSystem{
+public abstract class QGMoeAtmosphereSystem extends BaseAtmosphereSystem{
     private static final FillLaminariferRequest fillRequest = new FillLaminariferRequest();
     protected final WorldServer world;
-    public QGAtmosphereSystem(WorldServer server, AtmosphereInfo info, CommonAtmosphereSystemInfo systemInfo, IAtmosphereDataProvider provider) {
+    public QGMoeAtmosphereSystem(WorldServer server, AtmosphereInfo info, CommonAtmosphereSystemInfo systemInfo, IAtmosphereDataProvider provider) {
         super(info, provider);
         this.world = server;
         worldInfo.setSystem(this);
@@ -107,7 +107,7 @@ public abstract class QGAtmosphereSystem extends BaseAtmosphereSystem{
         Collection<AtmosphereData> dataList = dataProvider.getLoadedAtmosphereDataCollection();
         for (AtmosphereData data:dataList) {
             if(world.getWorldTime()%60 != Math.abs(data.pos.x+data.pos.z)%60) continue;
-            QiguaiAtmosphere atmosphere = (QiguaiAtmosphere) data.getAtmosphere();
+            QGMoeAtmosphere atmosphere = (QGMoeAtmosphere) data.getAtmosphere();
             if(atmosphere == null){
                 if(data.isEmpty() && !data.isUnloadQueued()){
                     dataProvider.queueUnloadAtmosphereData(data.pos.x,data.pos.z);
@@ -178,6 +178,7 @@ public abstract class QGAtmosphereSystem extends BaseAtmosphereSystem{
                         .target((ILaminarifer) state.getBlock())
                         .source(AtmosphereFlowSource.SOURCE)
                         .side(EnumFacing.UP)
+                        .pulse(24.5f, 1024f) //先这样
                         .specific(accessor.getTemperature(false) <= TemperatureProperty.ICE_POINT? OTCFluids.SNOW : FluidRegistry.WATER)
                         .test()){
                     final int drained = atmosphere.drainWater(MillibucketUnit.QUANTA_VOLUME_INT,pos,false); //mB

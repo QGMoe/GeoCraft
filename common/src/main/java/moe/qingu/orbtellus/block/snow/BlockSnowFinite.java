@@ -37,6 +37,7 @@ import moe.qingu.orbtellus.api.laminarifer.request.FillLaminariferRequest;
 import moe.qingu.orbtellus.api.util.APIMathUtil;
 import moe.qingu.orbtellus.api.util.math.vec.MBlockPos;
 import moe.qingu.orbtellus.api.util.modifier.BlockFlagModifier;
+import moe.qingu.orbtellus.geography.soil.Soil;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSnow;
 import net.minecraft.block.state.BlockFaceShape;
@@ -203,7 +204,7 @@ public class BlockSnowFinite extends BlockSnowExtended implements IBlockStateLam
         final long $填充水量_存储层 = FluidUnit.sample(rand,$当前水量_载流层,2L);
 
         final long initState = (QuantaUnit.toQB($填充水量_存储层) & 0xFFFF_FFFFL) | (QuantaUnit.toQB($总量_存储层 - $填充水量_存储层) << 32); // 32 位宽足够
-        final long finalState = fillDownByOrder(world,downPos,downState, initState);
+        final long finalState = fillDownByOrder(world,downPos,downState, initState, (float) (QuantaUnit.toFractionalBucket($总量_存储层) * Soil._重力压强_));
         if(initState == finalState) return false;
 
         try(final @Nullable IAtmosphereAccessor accessor = AtmosphereUtil.getLightedAtmosphereAccessor(world,pos,true)){
@@ -217,9 +218,10 @@ public class BlockSnowFinite extends BlockSnowExtended implements IBlockStateLam
     }
 
     protected final long fillDownByOrder(final @Nonnull World world,
-                                            final @Nonnull BlockPos downPos,
-                                            @Nonnull IBlockState downState,
-                                            long left){
+                                         final @Nonnull BlockPos downPos,
+                                         @Nonnull IBlockState downState,
+                                         long left,
+                                         final float pressure){
         final long initLeft = left;
         for(int i = 0; i< SnowFlowing.FILL_ORDER.length; i++){
             final int offset = i<<5;

@@ -45,7 +45,7 @@ import moe.qingu.orbtellus.api.state.GeographyState;
 import moe.qingu.orbtellus.api.state.TemperatureState;
 import moe.qingu.orbtellus.api.util.AtmosphereUtil;
 import moe.qingu.orbtellus.api.util.math.Altitude;
-import moe.qingu.orbtellus.geography.atmosphere.QiguaiAtmosphere;
+import moe.qingu.orbtellus.geography.atmosphere.QGMoeAtmosphere;
 import moe.qingu.orbtellus.geography.atmosphere.VanillaAtmosphere;
 import moe.qingu.orbtellus.geography.state.DefaultTemperatureState;
 
@@ -139,7 +139,7 @@ public class VanillaAtmosphereLayer extends BaseAtmosphereLayer {
         for(Triple<Atmosphere,Chunk,EnumFacing> neighbor:neighbors.values()){
             EnumFacing direction = neighbor.getRight();
             Vec3d newWindSpeed = 计算水平风速分量(neighbor.getLeft(),direction);
-            if(((QiguaiAtmosphere)atmosphere).isDebug()) OrbTellusCraft.getLogger().info("{} calculated wind {} as {} ",getTagName(),direction.name(),newWindSpeed);
+            if(((QGMoeAtmosphere)atmosphere).isDebug()) OrbTellusCraft.getLogger().info("{} calculated wind {} as {} ",getTagName(),direction.name(),newWindSpeed);
             wind = wind.add(newWindSpeed);
         }
         for(Triple<Atmosphere,Chunk,EnumFacing> neighbor:neighbors.values()){

@@ -100,7 +100,7 @@ public class AverageFlow implements AutoCloseable, Iterator<FlowChoice> {
     }
 
     @Nonnull
-    public final AverageFlow impetus(final float pressure, final float time){
+    public final AverageFlow pulse(final float pressure, final float time){
         this.pulse = ImpetusPulse.of(pressure, time);
         return this;
     }

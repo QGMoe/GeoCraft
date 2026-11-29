@@ -42,7 +42,7 @@ import moe.qingu.orbtellus.geography.atmosphere.info.CloseAtmosphereSystemInfo;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class CloseAtmosphereSystem extends QGAtmosphereSystem {
+public class CloseAtmosphereSystem extends QGMoeAtmosphereSystem {
     public static final float HELL_TEMP = 400;
     protected final float temp;
     protected final double maxWindSpeed,pressure;

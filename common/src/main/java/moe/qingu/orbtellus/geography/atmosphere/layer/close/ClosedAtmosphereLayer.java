@@ -38,20 +38,20 @@ import moe.qingu.orbtellus.api.OTCProperties;
 import moe.qingu.orbtellus.api.atmosphere.Atmosphere;
 import moe.qingu.orbtellus.api.atmosphere.raypack.HeatPack;
 import moe.qingu.orbtellus.api.state.TemperatureState;
-import moe.qingu.orbtellus.geography.atmosphere.QiguaiAtmosphere;
-import moe.qingu.orbtellus.geography.atmosphere.layer.QiguaiAtmosphereLayer;
+import moe.qingu.orbtellus.geography.atmosphere.QGMoeAtmosphere;
+import moe.qingu.orbtellus.geography.atmosphere.layer.QGMoeAtmosphereLayer;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Map;
 import java.util.Random;
 
-public class ClosedAtmosphereLayer extends QiguaiAtmosphereLayer {
+public class ClosedAtmosphereLayer extends QGMoeAtmosphereLayer {
     protected static final Random random = new Random();
     protected TemperatureState temperature = OTCProperties.FINAL_TEMPERATURE.getStateInstance();
     protected double maxWindSpeed = 4
             ,pressure = 2e5;
-    public ClosedAtmosphereLayer(QiguaiAtmosphere atmosphere) {
+    public ClosedAtmosphereLayer(QGMoeAtmosphere atmosphere) {
         super(atmosphere);
         this.heatCapacity = 1e10;
         states.put(OTCProperties.FINAL_TEMPERATURE,temperature);
@@ -95,7 +95,7 @@ public class ClosedAtmosphereLayer extends QiguaiAtmosphereLayer {
         for(Triple<Atmosphere,Chunk,EnumFacing> neighbor:neighbors.values()){
             EnumFacing direction = neighbor.getRight();
             Vec3d newWindSpeed = 计算水平风速分量(neighbor.getLeft(),direction);
-            if(((QiguaiAtmosphere)atmosphere).isDebug()) OrbTellusCraft.getLogger().info("{} calculated wind {} as {} ",getTagName(),direction.name(),newWindSpeed);
+            if(((QGMoeAtmosphere)atmosphere).isDebug()) OrbTellusCraft.getLogger().info("{} calculated wind {} as {} ",getTagName(),direction.name(),newWindSpeed);
             winds.put(direction,newWindSpeed);
         }
         for(Triple<Atmosphere,Chunk,EnumFacing> neighbor:neighbors.values()){

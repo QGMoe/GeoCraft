@@ -56,7 +56,7 @@ import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
-public class VanillaAtmosphere extends QiguaiAtmosphere {
+public class VanillaAtmosphere extends QGMoeAtmosphere {
     protected double thunderingCloud = 60,
     rainCloud = 30;
     protected int waterDrainMaxMultiplier = 50000;

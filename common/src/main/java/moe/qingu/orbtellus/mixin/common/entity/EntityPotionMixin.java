@@ -30,11 +30,14 @@ package moe.qingu.orbtellus.mixin.common.entity;
 import moe.qingu.orbtellus.api.atmosphere.AtmosphereFlowSource;
 import moe.qingu.orbtellus.api.fluid.unit.MillibucketUnit;
 import moe.qingu.orbtellus.api.laminarifer.request.FillLaminariferRequest;
+import moe.qingu.orbtellus.block.soil.IBlockSoil;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityPotion;
 import net.minecraft.entity.projectile.EntityThrowable;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
@@ -137,7 +140,8 @@ public abstract class EntityPotionMixin extends EntityThrowable {
                         .target((ILaminarifer) block)
                         .specific(FluidRegistry.WATER)
                         .amount(left)
-                        .side(side)
+                        .side(side) // 这里压强是流体动压，密度取 1000 kg/m^3
+                        .pulse((float) (500d * Math.sqrt(motionX * motionX + motionY * motionY + motionZ * motionZ) * 20d), 5f) /// @see moe.qingu.orbtellus.block.soil.BlockSoils#onPlayerUseBottle(IBlockSoil, World, BlockPos, IBlockState, EntityPlayer, EnumHand, EnumFacing, float, float, float)
                         .source(AtmosphereFlowSource.SOURCE)
                         .fill(true);
             }

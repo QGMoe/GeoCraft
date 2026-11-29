@@ -47,7 +47,7 @@ import moe.qingu.orbtellus.api.util.math.Altitude;
 import moe.qingu.orbtellus.api.util.math.Degree;
 import moe.qingu.orbtellus.geography.atmosphere.SurfaceAtmosphere;
 import moe.qingu.orbtellus.geography.atmosphere.debug.DebugHeatPack;
-import moe.qingu.orbtellus.geography.atmosphere.layer.QiguaiAtmosphereLayer;
+import moe.qingu.orbtellus.geography.atmosphere.layer.QGMoeAtmosphereLayer;
 import moe.qingu.orbtellus.util.WaterUtil;
 import moe.qingu.orbtellus.util.math.MathUtil;
 
@@ -55,7 +55,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Map;
 
-public abstract class SurfaceAtmosphereLayer extends QiguaiAtmosphereLayer {
+public abstract class SurfaceAtmosphereLayer extends QGMoeAtmosphereLayer {
     /**
      * Attention:该温度表示本层下部温度，非中心温度！！！计算请使用中心温度，不然会出现严重失真！！！！
      */

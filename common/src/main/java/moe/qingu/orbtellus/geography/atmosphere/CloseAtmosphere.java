@@ -51,7 +51,7 @@ import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
-public class CloseAtmosphere extends QiguaiAtmosphere {
+public class CloseAtmosphere extends QGMoeAtmosphere {
     protected float constTemperature;
     protected final ConstantUnderlying underlying = new ConstantUnderlying(this);
     protected final ClosedAtmosphereLayer atmosphereLayer = new ClosedAtmosphereLayer(this);

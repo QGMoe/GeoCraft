@@ -44,7 +44,7 @@ import moe.qingu.orbtellus.api.state.FluidState;
 import moe.qingu.orbtellus.api.state.GeographyState;
 import moe.qingu.orbtellus.api.util.AtmosphereUtil;
 import moe.qingu.orbtellus.api.util.math.Altitude;
-import moe.qingu.orbtellus.geography.atmosphere.QiguaiAtmosphere;
+import moe.qingu.orbtellus.geography.atmosphere.QGMoeAtmosphere;
 import moe.qingu.orbtellus.util.ChunkUtil;
 
 import javax.annotation.Nonnull;
@@ -52,14 +52,14 @@ import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
-public abstract class QiguaiAtmosphereLayer extends BaseAtmosphereLayer{
+public abstract class QGMoeAtmosphereLayer extends BaseAtmosphereLayer{
     protected final Map<EnumFacing, Vec3d> winds = new EnumMap<>(EnumFacing.class);
     protected double heatCapacity = Float.MAX_VALUE/2;
     protected final FluidState water = OTCProperties.WATER.getStateInstance();
     protected final FluidState steam = OTCProperties.STEAM.getStateInstance();
     protected boolean isUpperLayerValid,isLowerLayerValid;
     protected AtmosphereLayer up, low;
-    public QiguaiAtmosphereLayer(QiguaiAtmosphere atmosphere) {
+    public QGMoeAtmosphereLayer(QGMoeAtmosphere atmosphere) {
         super(atmosphere);
         for(EnumFacing facing: ChunkUtil.HORIZONTALS){
             winds.put(facing,Vec3d.ZERO);

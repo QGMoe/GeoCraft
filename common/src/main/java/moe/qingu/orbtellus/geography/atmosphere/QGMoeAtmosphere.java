@@ -39,7 +39,7 @@ import moe.qingu.orbtellus.api.state.FluidState;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public abstract class QiguaiAtmosphere extends BaseAtmosphere {
+public abstract class QGMoeAtmosphere extends BaseAtmosphere {
     protected boolean debug = false;
     protected int x,z;
 

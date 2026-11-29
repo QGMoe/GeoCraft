@@ -39,7 +39,7 @@ import moe.qingu.orbtellus.geography.atmosphere.info.VanillaAtmosphereSystemInfo
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class VanillaAtmosphereSystem extends QGAtmosphereSystem {
+public class VanillaAtmosphereSystem extends QGMoeAtmosphereSystem {
     protected final int maxWaterDrainedMultiplier;
     protected final double thunderingCloudExponent,rainingCloudExponent;
     public VanillaAtmosphereSystem(WorldServer server, AtmosphereInfo info, VanillaAtmosphereSystemInfo systemInfo, IAtmosphereDataProvider provider) {

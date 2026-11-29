@@ -50,7 +50,7 @@ import moe.qingu.orbtellus.api.util.math.Altitude;
 import moe.qingu.orbtellus.api.util.math.Degree;
 import moe.qingu.orbtellus.api.util.math.ExtendedChunkPos;
 import moe.qingu.orbtellus.geography.atmosphere.debug.DebugHeatPack;
-import moe.qingu.orbtellus.geography.atmosphere.layer.QiguaiAtmosphereLayer;
+import moe.qingu.orbtellus.geography.atmosphere.layer.QGMoeAtmosphereLayer;
 import moe.qingu.orbtellus.geography.state.DefaultTemperatureState;
 import moe.qingu.orbtellus.util.ChunkUtil;
 
@@ -62,7 +62,7 @@ import java.util.Map;
 
 import static moe.qingu.orbtellus.api.util.AtmosphereUtil.getSunEnergyPerChunk;
 
-public class SurfaceAtmosphere extends QiguaiAtmosphere {
+public class SurfaceAtmosphere extends QGMoeAtmosphere {
     //下垫面
     protected SurfaceUnderlying underlying = new SurfaceUnderlying(this);
     //** 大气层 **//
@@ -145,7 +145,7 @@ public class SurfaceAtmosphere extends QiguaiAtmosphere {
     //******************
     // Getter And Setter
     //******************
-    public void setDownWind(QiguaiAtmosphereLayer layer){
+    public void setDownWind(QGMoeAtmosphereLayer layer){
         downWinds.put(layer,layer.getWind(EnumFacing.DOWN));
     }
 
