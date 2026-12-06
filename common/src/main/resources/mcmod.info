@@ -13,15 +13,6 @@
       "credits": "${mod_credits}",
       "logoFile": "${mod_logo_path}",
       "screenshots": []
-    },
-    {
-      "modid": "nickelapi",
-      "name": "NickelAPI",
-      "description": "A Experimental Command API inside OrbTellusCraft.",
-      "version": "${nickel_api_version}",
-      "mcversion": "1.12.2",
-      "authorList": ["${mod_authors}"],
-      "credits": "${mod_credits}"
     }
   ],
   "jar": {
