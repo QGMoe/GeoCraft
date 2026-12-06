@@ -14,10 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4.1.1
+        uses: actions/checkout@v7.0.1
 
       - name: Setup Java
-        uses: actions/setup-java@v4.0.0
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: 25
@@ -25,11 +25,17 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Execute Gradle build
-        run: ./gradlew build
+      - name: Execute Gradle build # 重复3次避免网络波动导致偶发失败
+        run: |
+          for i in 1 2 3; do 
+          ./gradlew build && exit 0
+          echo "::warning::The $i th failed. 第 $i 次尝试构建模组失败" 
+          sleep 30
+          done
+          exit 1
 
       - name: Upload built mod JAR
-        uses: actions/upload-artifact@v4.3.0
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: built-jar
           path: common/build/libs/*.jar
