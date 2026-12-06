@@ -89,5 +89,6 @@ repositories {
     }
     maven { url = 'https://jitpack.io' }
     maven { url = 'https://mod-buildcraft.com/maven' }
+    mavenCentral()
     mavenLocal() // Must be last for caching to work
 }

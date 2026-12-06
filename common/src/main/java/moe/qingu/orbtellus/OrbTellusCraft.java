@@ -63,7 +63,7 @@ import java.io.File;
 
 @Mod(modid = OrbTellusCraft.MODID, name = OrbTellusCraft.NAME, version = OrbTellusCraft.VERSION,
         dependencies = "required:mixinbooter@[8.9,);"
-                + "required:nickelapi@[0.0.5];"
+                + "required:nickelapi@[0.0.5,0.1.0];"
                 + "required:orbtellus_api@[0.3.6];"
                 + "required:laminarifer@[0.1.0]",acceptableRemoteVersions = "*",useMetadata = true)
 public class OrbTellusCraft {
