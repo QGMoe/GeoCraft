@@ -64,9 +64,10 @@
 /**
  * It is advised that you do not edit anything in the build.gradle; unless you are sure of what you are doing
  */
+
 import com.gtnewhorizons.retrofuturagradle.mcp.InjectTagsTask
+import com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar
 import org.jetbrains.changelog.Changelog
-import org.jetbrains.gradle.ext.Gradle
 
 plugins {
     id 'java'
@@ -295,28 +296,33 @@ jar {
 def CRL的MCP到SRG表 = project(':cleanroom').layout.buildDirectory.file('tmp/mixins/mixins.srg')
 def CRL的refmap = project(':cleanroom').layout.buildDirectory.file("tmp/mixins/mixins.crl.${mod_id}.refmap.json")
 
-tasks.register('jarCRL', Jar).configure {
+tasks.register('jarCRL', Jar){
     archiveClassifier = 'CRL-dev'
     manifest { attributes('ModType': 'CRL') } //Cleanroom!!!!
     from(sourceSets.main.output) //自己注册的jar需要手动注册产出
-    from(project(':cleanroom').sourceSets.main.output)
+    from(project(':cleanroom').extensions.getByType(SourceSetContainer)
+            .named('main').map { SourceSet main -> main.output })
     from(files(CRL的refmap).filter { it.exists() }) //将CRL的refmap也打包进去
 }
 
-tasks.named('sourcesJar').configure {
-    from(project(':cleanroom').sourceSets.main.allSource)
+tasks.named('sourcesJar', Jar){
+    from(project(':cleanroom').extensions.getByType(SourceSetContainer)
+            .named('main').map { SourceSet main -> main.allSource }) //这样写，IDEA娘会很满意
 }
 
-tasks.named('reobfJar') { archiveClassifier = 'Forge' }
-tasks.named('reobfJarCRL') {
+tasks.named('reobfJar', ReobfuscatedJar) { archiveClassifier = 'Forge' }
+tasks.named('reobfJarCRL', ReobfuscatedJar) {
     archiveClassifier = 'CRL'
     extraSrgFiles.from(layout.buildDirectory.file('tmp/mixins/mixins.srg')) // RFG 对于 reobfJar 会自动处理 Shadow，但自己注册的不会
     extraSrgFiles.from(files(CRL的MCP到SRG表).filter { it.exists() }) //同样，Cleanroom 模块自己的 Mixin 也要处理映射
-    referenceClasspath.from(project(':cleanroom').sourceSets.main.compileClasspath)
+    referenceClasspath.from(project(':cleanroom').extensions.getByType(SourceSetContainer)
+            .named('main').map { SourceSet main -> main.compileClasspath })
     // 映射的时候也需要处理 cleanroom 那边的继承类，虽然现在没事以后可能用得上
     // 至于MC本身有两个这个问题不大，都用同一个映射
 }
 tasks.named('assemble') { dependsOn 'reobfJarCRL' }
+
+apply from: "${projectDir}/gradle/nickel.gradle"
 
 /* ================================
  *        Jar 打包区域结束

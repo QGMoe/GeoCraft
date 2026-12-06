@@ -1,0 +1,129 @@
+/*
+ * Copyright 2026 QGMoe
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * 版权所有 2026 QGMoe
+ * 根据Apache许可证第2.0版（“本许可证”）许可；
+ * 除非符合本许可证的规定，否则你不得使用此文件。
+ * 你可以在此获取本许可证的副本：
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * 除非所适用法律要求或经书面同意，在本许可证下分发的软件是“按原样”分发的，
+ * 没有任何形式的担保或条件，不论明示或默示。
+ * 请查阅本许可证了解有关本许可证下许可和限制的具体要求。
+ * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
+ */
+
+import groovy.json.JsonGenerator
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+import java.nio.file.FileSystems
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
+
+import org.gradle.jvm.tasks.Jar as JvmJar
+
+/*
+Nickel API 需要被内置在 天圆地方里
+这个脚本就是处理合并问题
+ */
+
+configurations {
+    embedForge
+    embedCRL
+}
+
+dependencies {
+    embedForge "moe.qingu:nickel:${propertyString('nickel_version')}"
+    embedCRL "moe.qingu:nickel:${propertyString('nickel_version')}-CRL"
+}
+
+final String NICKEL_ICON = "assets/nickelapi/icon.png"
+
+// Step 1，解压 Nickel，进行预处理
+['Forge': configurations.embedForge, 'CRL': configurations.embedCRL].each { final variant, final $依赖方式 ->
+    tasks.register("prepareNickel${variant}", Sync) { final Sync sync ->
+        sync.into layout.buildDirectory.dir("nickel/${variant}")
+        final def filesInNickel = provider { $依赖方式.collect { zipTree(it) } }
+        //直接可打包的内容
+        sync.from(filesInNickel) {
+            exclude 'mcmod.info', 'META-INF/mods.toml', 'META-INF/MANIFEST.MF',
+                    'pack.mcmeta', 'icon.png', 'icon_square.png'
+            into 'content'
+        }
+        //图标导出到别的地方，避免撞车
+        sync.from(filesInNickel) {
+            include 'icon.png'
+            into 'content/assets/nickelapi'
+        }
+        //mcmod.info最麻烦，先改 icon 路径
+        sync.from(filesInNickel) {
+            include 'mcmod.info'
+            filter { it.replace('"icon.png"', "\"${NICKEL_ICON}\"") }
+        }
+    }
+}
+
+// Step 2，合并天圆地方的mcmod和nickel的
+final def prepareForge = tasks.named('prepareNickelForge', Sync) //Forge/CRL一样，随便哪个都行
+final TaskProvider<ProcessResources> processResources = tasks.named('processResources', ProcessResources)
+final def mergedMcmodInfo = layout.buildDirectory.file('nickel/mcmod.info')
+
+final def mergeMcmodInfoTask = tasks.register('mergeMcmodInfo') {
+    inputs.files(prepareForge)
+    inputs.files(processResources)
+    outputs.file(mergedMcmodInfo)
+    doLast {
+        final File geoInfo = new File(processResources.get().destinationDir, 'mcmod.info')
+        final File nickelInfo = new File(prepareForge.get().destinationDir, 'mcmod.info')
+
+        final JsonSlurper slurper = new JsonSlurper()
+        final Map geoJson = slurper.parse(geoInfo, 'UTF-8') as Map
+        final Map nickelJson = slurper.parse(nickelInfo, 'UTF-8') as Map
+
+        // 第一步校验
+        nickelJson.modList.each { final mod ->
+            if ((mod as Map).logoFile != NICKEL_ICON) throw new GradleException("Nickel 的 icon 还是 ${(mod as Map).logoFile}")}
+
+        (geoJson.modList as List).addAll(nickelJson.modList)
+
+        final String output = new JsonGenerator.Options().disableUnicodeEscaping().build().toJson(geoJson)
+        mergedMcmodInfo.get().asFile.setText(JsonOutput.prettyPrint(output, true), 'UTF-8')
+    }
+}
+
+// Step 3. 打包
+// 创建混淆包的任务名 : 版本
+['reobfJar': 'Forge', 'reobfJarCRL': 'CRL'].each { final String reobfTask, final String variant ->
+    final TaskProvider<Sync> prepareTask = tasks.named("prepareNickel${variant}", Sync)
+    tasks.named(reobfTask) { final JvmJar task ->
+        task.inputs.files(prepareTask, mergeMcmodInfoTask)
+        task.doLast {
+            final Path nickelPath = new File(prepareTask.get().destinationDir, 'content').toPath()
+            final Path jarPath = task.archiveFile.get().asFile.toPath()
+            FileSystems.newFileSystem(jarPath, (ClassLoader) null).withCloseable { final fs ->
+                fileTree(nickelPath).visit { final FileVisitDetails file ->
+                    final Path targetInJar = fs.getPath(file.path)
+                    if (file.directory) Files.createDirectories(targetInJar)
+                    else Files.copy(file.file.toPath(), targetInJar)
+                }
+                Files.copy(mergedMcmodInfo.get().asFile.toPath(),
+                        fs.getPath('mcmod.info'),
+                        StandardCopyOption.REPLACE_EXISTING) //明确覆盖 mcmod.info
+            }
+        }
+    }
+}

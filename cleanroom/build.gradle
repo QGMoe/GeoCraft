@@ -101,7 +101,9 @@ dependencies {
         }
     }
     compileOnly project(':common')
-    testImplementation project(':common')
+    testImplementation(project(':common')){
+        exclude group: "moe.qingu", module: "nickel"
+    }
     testImplementation files(project(':common').sourceSets.test.output) //好奇怪为什么必须这样才能依赖到测试项目
 }
 

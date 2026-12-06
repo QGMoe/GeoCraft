@@ -67,7 +67,7 @@ apply from: "${rootProject.projectDir}/gradle/scripts/helpers.gradle"
 apply from: "${rootProject.projectDir}/gradle/scripts/repositories.gradle"
 
 dependencies {
-    implementation "moe.qingu:nickel:0.1.0:dev"
+    implementation "moe.qingu:nickel:${propertyString('nickel_version')}:dev"
     // Include StripLatestForgeRequirements by default for the dev env, saves everyone a hassle
     runtimeOnly 'com.cleanroommc:strip-latest-forge-requirements:1.0'
     // Include OSXNarratorBlocker by default for the dev env, for M1+ Macs

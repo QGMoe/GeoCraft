@@ -4,7 +4,7 @@
     {
       "modid": "${mod_id}",
       "name": "${mod_name}",
-      "description": "Bring REAL Geography into Minecraft! \n给Minecraft带来真实的自然地理!",
+      "description": "Bring REAL Geography into Minecraft! \\n给Minecraft带来真实的自然地理!",
       "version": "${mod_version}",
       "mcversion": "1.12.2",
       "url": "${mod_url}",
