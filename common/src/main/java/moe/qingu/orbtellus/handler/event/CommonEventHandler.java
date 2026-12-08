@@ -38,6 +38,7 @@ import moe.qingu.orbtellus.api.world.tick.validator.BlockTickValidator;
 import moe.qingu.orbtellus.configs.GeneralConfig;
 import moe.qingu.orbtellus.handler.CapabilityHandler;
 import moe.qingu.orbtellus.network.PackageFluidPhysicsMessage;
+import moe.qingu.orbtellus.world.lottery.LotteryTick;
 import moe.qingu.orbtellus.world.scheduler.ChunkyBlockTickDatum;
 import moe.qingu.orbtellus.world.scheduler.ChunkyBlockTickScheduler;
 import moe.qingu.orbtellus.world.scheduler.GeoBlockTickType;
@@ -118,9 +119,11 @@ public final class CommonEventHandler {
     @SubscribeEvent
     public static void onWorldAttachCapabilities(final @Nonnull AttachCapabilitiesEvent<World> event){
         if(event.getObject().isRemote) return;
-        FluidPhysicsSystem.createFluidPhysicsSystem(event.getObject());
+        final @Nonnull World world = event.getObject();
+        event.addCapability(LotteryTick.ID, new LotteryTick(world));
+        FluidPhysicsSystem.createFluidPhysicsSystem(world);
         createBlockTickScheduler(event);
-        FluidPhysicsEventHandler.createFluidTaskScheduler(event,event.getObject());
+        FluidPhysicsEventHandler.createFluidTaskScheduler(event,world);
     }
 
     private static void createBlockTickScheduler(final @Nonnull AttachCapabilitiesEvent<World> event){

@@ -30,6 +30,7 @@ package moe.qingu.orbtellus.handler;
 import moe.qingu.orbtellus.api.world.tick.scheduler.BlockTickScheduler;
 import moe.qingu.orbtellus.geography.fluidphysics.scheduler.ChunkyFluidTaskDatum;
 import moe.qingu.orbtellus.api.fluidphysics.task.scheduler.FluidTaskScheduler;
+import moe.qingu.orbtellus.world.lottery.LotteryTick;
 import moe.qingu.orbtellus.world.scheduler.ChunkyBlockTickDatum;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
@@ -49,10 +50,12 @@ import java.util.concurrent.Callable;
 public final class CapabilityHandler {
     public static @CapabilityInject(ChunkyFluidTaskDatum.class) Capability<ChunkyFluidTaskDatum> CHUNKY_FLUID_TASK_DATUM;
     public static @CapabilityInject(ChunkyBlockTickDatum.class) Capability<ChunkyBlockTickDatum> CHUNKY_BLOCK_TICK_DATUM;
+    public static @CapabilityInject(LotteryTick.class) Capability<LotteryTick> LOTTERY_TICK;
 
     private CapabilityHandler(){}
 
     public static void register(){
+        CapabilityManager.INSTANCE.register(LotteryTick.class,new UselessCapabilityStorage<>(), unsupported());
         CapabilityManager.INSTANCE.register(FluidTaskScheduler.class,new UselessCapabilityStorage<>(),unsupported());
         CapabilityManager.INSTANCE.register(BlockTickScheduler.class,new UselessCapabilityStorage<>(),unsupported());
         CapabilityManager.INSTANCE.register(ChunkyFluidTaskDatum.class,new NBTCompoundCapabilityStorage<>(), ChunkyFluidTaskDatum::new);
