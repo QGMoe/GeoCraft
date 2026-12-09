@@ -27,7 +27,6 @@
 
 package moe.qingu.orbtellus.block.soil;
 
-import moe.qingu.orbtellus.api.soil.IBlockSoil;
 import moe.qingu.orbtellus.laminarifer.util.modifier.BlockFlagModifier;
 import moe.qingu.orbtellus.geography.soil.OTCSoil;
 import net.minecraft.block.Block;
@@ -56,25 +55,17 @@ import java.util.Random;
 /**
  * @author QiguaiAAAA
  */
-public class BlockSoilFarmland extends BlockFarmland implements IBlockSoil, IBlockFalling {
+public class BlockSoilFarmland extends BlockFarmland implements IOTCSoil, IBlockFalling {
 
-    protected final ThreadLocal<Boolean> isRandomTick = ThreadLocal.withInitial(()->Boolean.FALSE);
     protected final OTCSoil farmland = new OTCSoil(OTCSoilType.FARMLAND);
 
     public BlockSoilFarmland(){
         this.setSoundType(SoundType.GROUND);
     }
 
-    protected void updateTickOnRandom(final @Nonnull World worldIn, final @Nonnull BlockPos pos, final @Nonnull IBlockState state, final @Nonnull Random random){
-        super.updateTick(worldIn, pos, state, random);
-    }
-
     @Override
     public void randomTick(final @Nonnull World worldIn, final @Nonnull BlockPos pos, final @Nonnull IBlockState state, final @Nonnull Random random) {
-        isRandomTick.set(Boolean.TRUE);
-        BlockSoils.onSoilTick(this,worldIn, pos, state, random);
-        super.randomTick(worldIn, pos, state, random);
-        isRandomTick.set(Boolean.FALSE);
+        super.updateTick(worldIn, pos, state, random);
     }
 
     @Override
@@ -87,10 +78,6 @@ public class BlockSoilFarmland extends BlockFarmland implements IBlockSoil, IBlo
                            @Nonnull final BlockPos pos,
                            @Nonnull final IBlockState state,
                            @Nonnull final Random rand) {
-        if(isRandomTick.get()){
-            updateTickOnRandom(worldIn, pos, state, rand);
-            return;
-        }
         if(farmland.isStable((int)getLayers(state,FluidRegistry.WATER,null))) return;
         if (!worldIn.isRemote) {
             this.checkAndFall(worldIn, pos);
@@ -214,10 +201,10 @@ public class BlockSoilFarmland extends BlockFarmland implements IBlockSoil, IBlo
     public static class Finite extends BlockSoilFarmland{
 
         @Override
-        protected void updateTickOnRandom(@Nonnull final World worldIn,
-                                          @Nonnull final BlockPos pos,
-                                          @Nonnull final IBlockState state,
-                                          @Nonnull final Random random) {
+        public void randomTick(@Nonnull final World worldIn,
+                               @Nonnull final BlockPos pos,
+                               @Nonnull final IBlockState state,
+                               @Nonnull final Random random) {
             int moisture = state.getValue(MOISTURE);
 
             if(moisture>0) return;

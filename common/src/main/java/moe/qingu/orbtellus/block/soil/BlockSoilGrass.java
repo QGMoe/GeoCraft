@@ -27,7 +27,6 @@
 
 package moe.qingu.orbtellus.block.soil;
 
-import moe.qingu.orbtellus.api.soil.IBlockSoil;
 import moe.qingu.orbtellus.geography.soil.OTCSoil;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockDirt;
@@ -51,18 +50,26 @@ import static moe.qingu.orbtellus.api.block.BlockProperties.HUMIDITY;
  * 为了更好的兼容性，采用继承替换而非直接 Mixin
  * @author QiguaiAAAA
  */
-public class BlockSoilGrass extends BlockSoilExtends.Grass implements IBlockSoil, IBlockFalling {
-    private final ThreadLocal<Boolean> isRandomTick = ThreadLocal.withInitial(()-> Boolean.FALSE);
+public class BlockSoilGrass extends BlockSoilExtends.Grass implements IOTCSoil, IBlockFalling {
     private final OTCSoil grass = new OTCSoil(OTCSoilType.GRASS);
 
     @Override
     public void updateTick(@Nonnull final World worldIn, @Nonnull final BlockPos pos, @Nonnull final IBlockState state, @Nonnull final Random rand) {
+        if(grass.isStable(state.getValue(HUMIDITY))) return;
+        checkAndFall(worldIn, pos);
+    }
+
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return state.getValue(HUMIDITY);
+    }
+
+    @Override
+    public void randomTick(final @Nonnull World worldIn,
+                           final @Nonnull BlockPos pos,
+                           final @Nonnull IBlockState state,
+                           final @Nonnull Random rand) {
         if(worldIn.isRemote) return;
-        if(!isRandomTick.get()){
-            if(grass.isStable(state.getValue(HUMIDITY))) return;
-            checkAndFall(worldIn, pos);
-            return;
-        }
         if (!worldIn.isAreaLoaded(pos, 3)) return;
         if (worldIn.getLightFromNeighbors(pos.up()) < 4 && worldIn.getBlockState(pos.up()).getLightOpacity(worldIn, pos.up()) > 2) {
             worldIn.setBlockState(pos, Blocks.DIRT.getDefaultState().withProperty(HUMIDITY,state.getValue(HUMIDITY)));
@@ -88,19 +95,6 @@ public class BlockSoilGrass extends BlockSoilExtends.Grass implements IBlockSoil
                 }
             }
         }
-    }
-
-    @Override
-    public int getMetaFromState(IBlockState state) {
-        return state.getValue(HUMIDITY);
-    }
-
-    @Override
-    public void randomTick(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull Random random) {
-        isRandomTick.set(Boolean.TRUE);
-        super.randomTick(worldIn, pos, state, random);
-        BlockSoils.onSoilTick(this,worldIn, pos, state, random);
-        isRandomTick.set(Boolean.FALSE);
     }
 
     @Override

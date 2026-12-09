@@ -87,6 +87,9 @@ public final class CommonEventHandler {
     @SuppressWarnings("unchecked")
     public static void onChunkLoad(final @Nonnull ChunkEvent.Load event){
         final Chunk chunk = event.getChunk();
+        final LotteryTick tick = event.getWorld().getCapability(CapabilityHandler.LOTTERY_TICK, null);
+        if(tick != null) tick.allocate(chunk);
+
         final ChunkyBlockTickDatum datum = chunk.getCapability(CapabilityHandler.CHUNKY_BLOCK_TICK_DATUM,null);
         if(datum == null || datum.isEmpty()) return;
         final ChunkyBlockTickScheduler<ChunkyBlockTickDatum> scheduler = (ChunkyBlockTickScheduler<ChunkyBlockTickDatum>) ChunkyBlockTickScheduler.getChunkyScheduler(event.getWorld());
@@ -98,9 +101,12 @@ public final class CommonEventHandler {
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onChunkUnload(final @Nonnull ChunkEvent.Unload event){
+        final Chunk chunk = event.getChunk();
+        final LotteryTick tick = event.getWorld().getCapability(CapabilityHandler.LOTTERY_TICK, null);
+        if(tick != null) tick.release(chunk);
+
         final ChunkyBlockTickScheduler<?> scheduler = ChunkyBlockTickScheduler.getChunkyScheduler(event.getWorld());
         if(scheduler == null || scheduler.getWorld() != event.getWorld()) return;
-        final Chunk chunk = event.getChunk();
         final long pos = ChunkPos.asLong(chunk.x,chunk.z);
         scheduler.getVolume().schedules.remove(pos);
         scheduler.getVolume().data.remove(pos);

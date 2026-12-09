@@ -27,7 +27,6 @@
 
 package moe.qingu.orbtellus.block.soil;
 
-import moe.qingu.orbtellus.api.soil.IBlockSoil;
 import moe.qingu.orbtellus.geography.soil.OTCSoil;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -48,7 +47,7 @@ import static moe.qingu.orbtellus.api.block.BlockProperties.HUMIDITY;
  * 为了更好的兼容性，采用继承替换而非直接 Mixin
  * @author QiguaiAAAA
  */
-public class BlockSoilDirt extends BlockSoilExtends.Dirt implements IBlockSoil, IBlockFalling {
+public class BlockSoilDirt extends BlockSoilExtends.Dirt implements IOTCSoil, IBlockFalling {
 
     protected final OTCSoil dirt = new OTCSoil(OTCSoilType.DIRT);
     protected final OTCSoil coarseDirt = new OTCSoil(OTCSoilType.COARSE_DIRT);
@@ -61,14 +60,6 @@ public class BlockSoilDirt extends BlockSoilExtends.Dirt implements IBlockSoil, 
     @Override
     public int getMetaFromState(final IBlockState state) {
         return state.getValue(VARIANT).getMetadata()+state.getValue(HUMIDITY)*3;
-    }
-
-    @Override
-    public void randomTick(final @Nonnull World worldIn,
-                           final @Nonnull BlockPos pos,
-                           final @Nonnull IBlockState state,
-                           final @Nonnull Random random) {
-        BlockSoils.onSoilTick(this,worldIn, pos, state, random);
     }
 
     @Override

@@ -31,11 +31,16 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 import moe.qingu.orbtellus.api.OrbTellusAPI;
+import moe.qingu.orbtellus.api.world.lottery.ILotteryTickable;
 import moe.qingu.orbtellus.handler.CapabilityHandler;
+import moe.qingu.orbtellus.laminarifer.util.math.vec.MBlockPos;
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 
@@ -55,6 +60,7 @@ public final class LotteryTick implements ICapabilityProvider {
     final @Nonnull ReferenceArrayList<Chunk> data2chunk = new ReferenceArrayList<>();
     final @Nonnull World world;
     final @Nonnull SplittableRandom rand = new SplittableRandom();
+    final @Nonnull MBlockPos mPos = new MBlockPos();
 
     int maxID = 0;
 
@@ -72,14 +78,37 @@ public final class LotteryTick implements ICapabilityProvider {
         final long[] d = data.elements();
         for(int i=0;i<maxID;i++){
             final Chunk chunk = data2chunk.get(i);
-            for(int j=0;j<16;j++) lottery(d, i*80+j*5);
+            final int baseX = chunk.x << 4;
+            final int baseZ = chunk.z << 4;
+            final ExtendedBlockStorage[] storages = chunk.getBlockStorageArray();
+            for(int j=0;j<16;j++){
+                final ExtendedBlockStorage storage = storages[j];
+                if(storage == Chunk.NULL_BLOCK_STORAGE) continue;
+                final long res = lottery(d, i*80+j*5);
+                final int baseY = j << 4;
+                for(int k=0;k<3;k++){
+                    final int loc = (int) (res >>> (i*12)) & 0xFFF;
+                    final int x = loc & 0xF;
+                    final int z = (loc >>> 4) & 0xF;
+                    final int y = (loc >>> 8) & 0xF;
+                    run(storage.get(x, y, z), baseX + x, baseY + y, baseZ + z);
+                }
+            }
         }
     }
 
-    private static void lottery(final @Nonnull long[] d, final int offset){
+    private void run(final @Nonnull IBlockState state, final int x,final int y, final int z){
+        final Block block = state.getBlock();
+        if(block instanceof ILotteryTickable){
+            ((ILotteryTickable) block).lotteryTick(world, mPos.setPos(x, y, z), state, world.rand);
+        }
+    }
+
+    private static long lottery(final @Nonnull long[] d, final int offset){
         int $抽签次数 = (int) (d[offset+4] >>> 52);
+        long res = 0L;
         for(int i=0;i<3;i++){
-            final int res = forward(d, offset , $抽签次数);
+            res |= (long) forward(d, offset, $抽签次数) << (i*12);
             // todo: res就是区段内方块坐标
             if( ++$抽签次数 >= 4096){
                 rotate(d, offset);
@@ -87,10 +116,11 @@ public final class LotteryTick implements ICapabilityProvider {
             }
         }
         d[offset+4] = (d[offset+4] & MASK_CURRENT_KEY) | ((long) $抽签次数 << 52);
+        return res;
     }
 
     private static int forward(final @Nonnull long[] d, final int offset, int $抽签次数) {
-        for (int $混淆层数 = 0; $混淆层数 < 9; $混淆层数++) {
+        for (int $混淆层数 = 0; $混淆层数 < 9; $混淆层数++) { //密钥交替密码的思路，只不过这里每次迭代都是3次不同的变换
             final int $层密钥起始位 = $混淆层数 * 34; //每一层的密钥长34位
             final int $异或参数 = readBits(d, offset, $层密钥起始位, 11);
             final int $异或后乘数 = (readBits(d, offset, $层密钥起始位 + 11, 11) << 1) + 1;
