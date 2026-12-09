@@ -43,9 +43,13 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.SplittableRandom;
 
+import static moe.qingu.orbtellus.world.lottery.LotteryData.*;
+
+/**
+ * 抽签刻（Lottery Tick）
+ */
 public final class LotteryTick implements ICapabilityProvider {
     public static final ResourceLocation ID = new ResourceLocation(OrbTellusAPI.REQUIRE, "lottery_tick");
-    static final long MASK_CURRENT_KEY = (1L << 52) - 1;
     final @Nonnull LongArrayList data = new LongArrayList();
     final @Nonnull Reference2IntOpenHashMap<Chunk> chunk2data = new Reference2IntOpenHashMap<>();
     final @Nonnull ReferenceArrayList<Chunk> data2chunk = new ReferenceArrayList<>();
@@ -65,7 +69,52 @@ public final class LotteryTick implements ICapabilityProvider {
     }
 
     public void tick(){
+        final long[] d = data.elements();
+        for(int i=0;i<maxID;i++){
+            final Chunk chunk = data2chunk.get(i);
+            for(int j=0;j<16;j++) lottery(d, i*80+j*5);
+        }
+    }
 
+    private static void lottery(final @Nonnull long[] d, final int offset){
+        int $抽签次数 = (int) (d[offset+4] >>> 52);
+        for(int i=0;i<3;i++){
+            final int res = forward(d, offset , $抽签次数);
+            // todo: res就是区段内方块坐标
+            if( ++$抽签次数 >= 4096){
+                rotate(d, offset);
+                $抽签次数 = 0;
+            }
+        }
+        d[offset+4] = (d[offset+4] & MASK_CURRENT_KEY) | ((long) $抽签次数 << 52);
+    }
+
+    private static int forward(final @Nonnull long[] d, final int offset, int $抽签次数) {
+        for (int $混淆层数 = 0; $混淆层数 < 9; $混淆层数++) {
+            final int $层密钥起始位 = $混淆层数 * 34; //每一层的密钥长34位
+            final int $异或参数 = readBits(d, offset, $层密钥起始位, 11);
+            final int $异或后乘数 = (readBits(d, offset, $层密钥起始位 + 11, 11) << 1) + 1;
+            final int $加数 = readBits(d, offset, $层密钥起始位 + 22, 12);
+            $抽签次数 = LotteryData._随机打乱表_[(($抽签次数 ^ $异或参数) * $异或后乘数 + $加数) & 0xFFF];
+        }
+        // 在最后，不直接用查表值，而是再异或一下
+        // 异或要用12位，高10位从开头借
+        return $抽签次数 ^ (readBits(d, offset, 306, 2) | readBits(d, offset, 0, 10) << 2);
+    }
+
+    private static void rotate(final @Nonnull long[] d,final int offset){
+        //基于SplitMix64随机数生成新密钥
+        for (int i = 0; i < 4; i++) d[offset+i] = mix64(d[offset+i] + GOLD * ((i << 1) + 1));
+        //noinspection NumericOverflow
+        d[offset+4] = mix52((d[offset+4] + GOLD * ((4 << 1) + 1)) & MASK_CURRENT_KEY);
+    }
+
+    private static int readBits(final @Nonnull long[] d, final int offset, final int $起始位, final int $长度) {
+        final int $开始的下标 = offset + ($起始位 >>> 6);
+        final int $开始位 = $起始位 & 63;
+        long res = d[$开始的下标] >>> $开始位;
+        if ($开始位 + $长度 > 64) res |= (d[$开始的下标 + 1] << (64 - $开始位));
+        return (int) (res & ((1L << $长度) - 1));
     }
 
     //
@@ -73,16 +122,15 @@ public final class LotteryTick implements ICapabilityProvider {
     //
 
     public int allocate(final @Nonnull Chunk chunk){
-        final int base = maxID*160;
-        data.size(base+160);
+        final int base = maxID*80;
+        data.size(base+80);
         chunk2data.put(chunk,maxID);
         data2chunk.size(maxID+1);
         data2chunk.set(maxID, chunk);
         final long[] d = data.elements();
         for(int i=0;i<16;i++){
-            final int baseI = base+i;
-            for (int j = 0; j < 9; j++) d[baseI + j] = rand.nextLong(); //0-4 上一轮密钥 308位，5-8 本轮密钥 前256位
-            d[baseI + 9] = (rand.nextLong() & MASK_CURRENT_KEY) | ((long) rand.nextInt(4096) << 52); // 低52位本轮密钥剩余的52位，高12位为抽签次数
+            final int baseI = base+i*5;
+            for (int j = 0; j < 5; j++) d[baseI + j] = rand.nextLong(); //0-3 本轮密钥 前256位 4 低52位本轮密钥剩余的52位，高12位为抽签次数
         }
         return maxID++;
     }
@@ -96,10 +144,10 @@ public final class LotteryTick implements ICapabilityProvider {
             data2chunk.set(id, null);
             return id;
         }
-        final int base = id*160;
-        final int baseMax = endID*160;
+        final int base = id*80;
+        final int baseMax = endID*80;
         final long[] d = data.elements();
-        System.arraycopy(d, baseMax, d, base, 160);
+        System.arraycopy(d, baseMax, d, base, 80);
         final @Nonnull Chunk maxChunk = data2chunk.get(endID);
         data2chunk.set(id, maxChunk);
         data2chunk.set(endID, null);
