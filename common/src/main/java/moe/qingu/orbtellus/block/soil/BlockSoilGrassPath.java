@@ -50,10 +50,6 @@ public class BlockSoilGrassPath extends BlockSoilExtends.GrassPath implements IO
 
     protected final OTCSoil grassPath = new OTCSoil(OTCSoilType.GRASS_PATH);
 
-    public BlockSoilGrassPath(){
-        this.setTickRandomly(true);
-    }
-
     @Override
     public void neighborChanged(@Nonnull IBlockState state,
                                 final @Nonnull World worldIn,

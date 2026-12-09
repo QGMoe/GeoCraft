@@ -49,10 +49,6 @@ public class BlockSoilSand extends BlockSoilExtends.Sand implements IOTCSoil {
 
     protected final OTCSoilSand sand = new OTCSoilSand(OTCSoilType.SAND);
 
-    public BlockSoilSand(){
-        this.setTickRandomly(true);
-    }
-
     @Override
     public int getMetaFromState(@Nonnull final IBlockState state) {
         return state.getValue(VARIANT).getMetadata()+state.getValue(HUMIDITY)*2;

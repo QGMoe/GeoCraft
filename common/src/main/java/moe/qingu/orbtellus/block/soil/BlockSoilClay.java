@@ -44,10 +44,6 @@ public class BlockSoilClay extends BlockSoilExtends.Clay implements IOTCSoil {
 
     protected final OTCSoil soil = new OTCSoil(OTCSoilType.CLAY);
 
-    public BlockSoilClay(){
-        this.setTickRandomly(true);
-    }
-
     @Override
     public int getMetaFromState(@Nonnull final IBlockState state) {
         return state.getValue(HUMIDITY);

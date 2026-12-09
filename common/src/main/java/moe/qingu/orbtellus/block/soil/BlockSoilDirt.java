@@ -53,10 +53,6 @@ public class BlockSoilDirt extends BlockSoilExtends.Dirt implements IOTCSoil, IB
     protected final OTCSoil coarseDirt = new OTCSoil(OTCSoilType.COARSE_DIRT);
     protected final OTCSoil podzol = new OTCSoil(OTCSoilType.PODZOL);
 
-    public BlockSoilDirt(){
-        this.setTickRandomly(true);
-    }
-
     @Override
     public int getMetaFromState(final IBlockState state) {
         return state.getValue(VARIANT).getMetadata()+state.getValue(HUMIDITY)*3;

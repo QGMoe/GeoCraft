@@ -87,7 +87,7 @@ public final class LotteryTick implements ICapabilityProvider {
                 final long res = lottery(d, i*80+j*5);
                 final int baseY = j << 4;
                 for(int k=0;k<3;k++){
-                    final int loc = (int) (res >>> (i*12)) & 0xFFF;
+                    final int loc = (int) (res >>> (k*12)) & 0xFFF;
                     final int x = loc & 0xF;
                     final int z = (loc >>> 4) & 0xF;
                     final int y = (loc >>> 8) & 0xF;
@@ -109,7 +109,6 @@ public final class LotteryTick implements ICapabilityProvider {
         long res = 0L;
         for(int i=0;i<3;i++){
             res |= (long) forward(d, offset, $抽签次数) << (i*12);
-            // todo: res就是区段内方块坐标
             if( ++$抽签次数 >= 4096){
                 rotate(d, offset);
                 $抽签次数 = 0;

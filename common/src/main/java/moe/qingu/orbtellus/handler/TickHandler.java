@@ -29,6 +29,7 @@ package moe.qingu.orbtellus.handler;
 
 import moe.qingu.orbtellus.api.fluidphysics.task.scheduler.FluidTaskScheduler;
 import moe.qingu.orbtellus.api.world.tick.scheduler.BlockTickScheduler;
+import moe.qingu.orbtellus.world.lottery.LotteryTick;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
@@ -68,6 +69,8 @@ public final class TickHandler {
             FluidPressureSearchManager.onWorldTick(world);
             BlockTickScheduler.onWorldTick(world);
             FluidTaskScheduler.onWorldTick(world);
+            LotteryTick lotteryTick = world.getCapability(CapabilityHandler.LOTTERY_TICK, null);
+            if(lotteryTick != null) lotteryTick.tick();
         }finally {
             CacheHandler.resetCache();
             TICKING_LOCK.unlock();

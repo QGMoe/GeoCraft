@@ -47,10 +47,6 @@ public class BlockSoilGravel extends BlockSoilExtends.Gravel implements IOTCSoil
 
     protected final OTCSoil gravel = new OTCSoil(OTCSoilType.GRAVEL);
 
-    public BlockSoilGravel(){
-        this.setTickRandomly(true);
-    }
-
     @Override
     public int getMetaFromState(@Nonnull final IBlockState state) {
         return state.getValue(HUMIDITY);
