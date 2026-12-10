@@ -31,7 +31,10 @@ import moe.qingu.orbtellus.api.fluidphysics.task.scheduler.FluidTaskScheduler;
 import moe.qingu.orbtellus.api.world.tick.scheduler.BlockTickScheduler;
 import moe.qingu.orbtellus.geography.fluidphysics.scheduler.ChunkyFluidTaskDatum;
 import moe.qingu.orbtellus.geography.fluidphysics.scheduler.ChunkyFluidTaskScheduler;
+import moe.qingu.orbtellus.handler.CapabilityHandler;
 import moe.qingu.orbtellus.handler.TickHandler;
+import moe.qingu.orbtellus.world.WorldLock;
+import moe.qingu.orbtellus.world.lottery.LotteryTick;
 import moe.qingu.orbtellus.world.scheduler.ChunkyBlockTickDatum;
 import moe.qingu.orbtellus.world.scheduler.ChunkyBlockTickScheduler;
 import net.minecraft.server.MinecraftServer;
@@ -40,6 +43,8 @@ import net.minecraftforge.fml.common.FMLCommonHandler;
 
 import javax.annotation.Nonnull;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 
 /**
  * @author QGMoe
@@ -78,7 +83,11 @@ public final class GeoMiscDaemon implements Runnable {
         while (running){
             final long startTime = System.currentTimeMillis();
 
-            tick();
+            try {
+                tick(startTime + 10L);
+            } catch (final InterruptedException e) {
+                break;
+            }
             if(Thread.interrupted()) break;
 
             final long usedTime = System.currentTimeMillis()-startTime;
@@ -93,12 +102,13 @@ public final class GeoMiscDaemon implements Runnable {
         }
     }
 
-    private void tick(){
+    private void tick(final long finalTime) throws InterruptedException {
         final MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
         if(server == null) return;
         for(final WorldServer world : server.worlds){
             cleanupFluidScheduler(world);
             cleanupBlockScheduler(world);
+            processLotteryTick(world, finalTime);
         }
     }
 
@@ -165,6 +175,34 @@ public final class GeoMiscDaemon implements Runnable {
                 }finally {
                     TickHandler.TICKING_LOCK.unlock();
                 }
+            }
+        }
+    }
+
+    private void processLotteryTick(final @Nonnull WorldServer world,final long finalTime) throws InterruptedException {
+        final LotteryTick tick = world.getCapability(CapabilityHandler.LOTTERY_TICK, null);
+        if(tick == null) return;
+        int failedTimes = 0;
+        while (System.currentTimeMillis() < finalTime){
+            boolean isTickBusy = false;
+            if(WorldLock.tryLockRead(0)){ //必须是先 world read lock 再 ticking lock
+                try {
+                    if(tick.tickingLock.tryLock(0, TimeUnit.MICROSECONDS)){
+                        try {
+                            int i=100;
+                            while (i-- > 0) if(!tick.tryProcessNext()) return;
+                        }finally {
+                            tick.tickingLock.unlock();
+                        }
+                    }else isTickBusy = true; //要么是毫秒级别的tick()，要么是非常短的区块添加，不可能是移除，因为移除的话不可能获得read lock，所以可以尝试重试
+                }finally {
+                    WorldLock.releaseRead();
+                }
+            }else return; //服务器一般这时候在进行毫秒级别操作
+            if(isTickBusy){
+                if(++failedTimes > 3) return;
+                LockSupport.parkNanos(114_514L); //等待114微秒，todo: Win上由Win32Sleep实现
+                if(Thread.interrupted()) throw new InterruptedException();
             }
         }
     }

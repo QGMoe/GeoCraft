@@ -67,7 +67,7 @@ public final class LotteryTick implements ICapabilityProvider {
     final @Nonnull MBlockPos mPos = new MBlockPos();
     final @Nonnull LotteryProcessTask processing = new LotteryProcessTask();
 
-    int cot = 0;
+    volatile int cot = 0;
     int processedCot = 0;
 
     public LotteryTick(final @Nonnull World world) {
@@ -78,6 +78,50 @@ public final class LotteryTick implements ICapabilityProvider {
     @Nonnull
     public World getWorld() {
         return world;
+    }
+
+    public boolean tryProcessNext(){
+        tickingLock.lock();
+        try {
+            if(processedCot >= cot) return false;
+            //先计算，计算肯定不会出问题，保证这不会被中断
+            final long[] d = data.elements();
+            for(int j=0;j<16;j++){
+                final int offset = processedCot * LONG_PER_CHUNK + j * LONG_PER_SECTION;
+                d[offset + 5] = lottery(d, offset);
+            }
+            final int chunkFlagOffset = (processedCot+1)*LONG_PER_CHUNK-1;
+            d[chunkFlagOffset] = 0L;
+            processedCot++; //因为持有锁，这里是没有问题的
+
+            //然后再校验，这样即使校验中断，剩余的中间状态也是可用的
+            final ExtendedBlockStorage[] storages =  data2chunk.get(processedCot).getBlockStorageArray();
+            int nonTicks = 0;
+            for(int j=0;j<16;j++){
+                final int offset = processedCot * LONG_PER_CHUNK + j * LONG_PER_SECTION;
+                final ExtendedBlockStorage storage = storages[j];
+                if(storage == Chunk.NULL_BLOCK_STORAGE){
+                    d[offset + 5] = 0x7_000_000_000L;
+                    nonTicks++;
+                    continue;
+                }
+                long res = d[offset+5];
+                int nonTickBlocks = 0;
+                for(int k=0;k<3;k++){
+                    final int loc = (int) (res >>> (k*12)) & 0xFFF;
+                    if(!(storage.get(loc & 0xF, (loc >>> 8) & 0xF, (loc >>> 4) & 0xF).getBlock() instanceof ILotteryTickable)){
+                        nonTickBlocks++;
+                        res |= (1L << (36+k));
+                    }
+                }
+                d[offset + 5] = res;
+                if(nonTickBlocks >= 3) nonTicks++;
+            }
+            if(nonTicks >= 16) d[chunkFlagOffset] |= 1;
+        }finally {
+            tickingLock.unlock();
+        }
+        return true;
     }
 
     public void tick(){

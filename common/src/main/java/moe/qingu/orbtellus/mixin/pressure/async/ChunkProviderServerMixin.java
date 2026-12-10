@@ -29,6 +29,7 @@ package moe.qingu.orbtellus.mixin.pressure.async;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import moe.qingu.orbtellus.world.WorldLock;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldServer;
@@ -79,7 +80,7 @@ public abstract class ChunkProviderServerMixin implements IChunkProvider {
             try {
                 final long begin = System.nanoTime();
 
-                locked = FluidPressureSearchManager.tryLockWorldRead(FluidPhysicsConfig.PAUSE_TIME_FOR_PRESSURE_PRE_CHUNK_SAVING.getValue());
+                locked = WorldLock.acquireLockWrite(FluidPhysicsConfig.PAUSE_TIME_FOR_PRESSURE_PRE_CHUNK_SAVING.getValue());
                 if(locked){
                     OrbTellusCraft.getLogger().debug("Server successfully locked World Read Lock.");
                 }else {
@@ -111,7 +112,7 @@ public abstract class ChunkProviderServerMixin implements IChunkProvider {
                 }
             }
         }finally {
-            if(locked) FluidPressureSearchManager.releaseWorldReadLock();
+            if(locked) WorldLock.releaseWrite();
         }
 
         if(!iterator.hasNext()) { //之后的卸载区块不会执行了，先返回吧

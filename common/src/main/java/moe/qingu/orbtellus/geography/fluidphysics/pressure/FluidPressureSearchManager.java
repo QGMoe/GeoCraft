@@ -35,6 +35,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import moe.qingu.orbtellus.api.world.tick.TickPriority;
 import moe.qingu.orbtellus.api.world.tick.scheduler.BlockTickScheduler;
 import moe.qingu.orbtellus.geography.fluidphysics.ThreadLocalHelper;
+import moe.qingu.orbtellus.world.WorldLock;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.server.MinecraftServer;
@@ -60,7 +61,6 @@ import javax.annotation.Nullable;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 
 import static moe.qingu.orbtellus.geography.fluidphysics.pressure.FluidPressureSearchManager.WorldPressureInfo.CREATE_WORLD_PRESSURE_INFO;
@@ -75,13 +75,6 @@ import static moe.qingu.orbtellus.util.MiscUtil.getValidWorld;
  */
 public final class FluidPressureSearchManager implements Runnable{
     public static final String THREAD_NAME = "FluidPressureSystem", CONFIG_CATEGORY_NAME = "pressure_system";
-
-    /**
-     * 用于压强系统访问世界的 Lock。当服务器线程需要进行高度敏感操作，需要暂停压强系统时，则需要获取此 Lock。
-     * 压强系统也会在运行任务时持有该 Lock。
-     */
-    @MultiThread({ThreadType.MINECRAFT_SERVER,ThreadType.FLUID_PRESSURE_MANAGER})
-    private static final ReentrantLock WorldReadLock = new ReentrantLock(FluidPhysicsConfig.USE_FAIR_LOCK_FOR_PRESSURE_SYSTEM.getValue());
 
     private static int MAX_UPDATE_TASKS, MAX_UPDATE_BLOCKS;
     private static final FluidPressureSearchManager INSTANCE = new FluidPressureSearchManager();
@@ -183,33 +176,6 @@ public final class FluidPressureSearchManager implements Runnable{
     @Nonnull
     public static FluidPressureSearchManager getInstance() {
         return INSTANCE;
-    }
-
-    /**
-     * 尝试获取世界的读取锁，以阻止压强系统在不当的时候读取世界状态
-     * @param waitTime 等待时长，单位为毫秒
-     * @return 是否成功暂停
-     * @throws InterruptedException 若在暂停过程中线程被中断，则抛出此错误
-     */
-    @ThreadOnly(ThreadType.MINECRAFT_SERVER)
-    public static boolean tryLockWorldRead(int waitTime) throws InterruptedException {
-        if(!isRunningAsync()) return true;
-        if(waitTime == 0){
-            WorldReadLock.lock();
-            return true;
-        }
-        return WorldReadLock.tryLock(waitTime,TimeUnit.MILLISECONDS);
-    }
-
-    /**
-     * 如果持有世界读写锁，则释放，以允许压强系统运行
-     */
-    @ThreadOnly(ThreadType.MINECRAFT_SERVER)
-    public static void releaseWorldReadLock(){
-        if(!isRunningAsync()) return;
-        if(WorldReadLock.isHeldByCurrentThread()){
-            WorldReadLock.unlock();
-        }else OrbTellusCraft.getLogger().warn("Someone tried resuming FluidPressureManager while not holding the lock!");
     }
 
     /**
@@ -450,9 +416,7 @@ public final class FluidPressureSearchManager implements Runnable{
                     }
                 }
             }finally {
-                if(locked){
-                    WorldReadLock.unlock();
-                }
+                if(locked) WorldLock.releaseRead();
             }
         }
     }
@@ -508,7 +472,7 @@ public final class FluidPressureSearchManager implements Runnable{
                 threadPool.invokeAll(QUEUE_SUBMIT_TASKS);
                 QUEUE_SUBMIT_TASKS.clear();
             }finally {
-                if(locked) WorldReadLock.unlock();
+                if(locked) WorldLock.releaseRead();
             }
 
         }
@@ -524,11 +488,7 @@ public final class FluidPressureSearchManager implements Runnable{
     static boolean checkInterruptStatus() throws InterruptedException {
         if(!isRunningAsync()) return true;
         status = Status.INTERRUPT;
-        final boolean locked;
-        if(FluidPhysicsConfig.PAUSE_TIME_FOR_PRESSURE_SYSTEM.getValue() == 0){
-            WorldReadLock.lock();
-            locked = true;
-        }else locked = WorldReadLock.tryLock(FluidPhysicsConfig.PAUSE_TIME_FOR_PRESSURE_SYSTEM.getValue(),TimeUnit.MILLISECONDS);
+        final boolean locked = WorldLock.acquireLockRead(FluidPhysicsConfig.PAUSE_TIME_FOR_PRESSURE_SYSTEM.getValue());
         status = Status.RUNNING;
         if(!locked){
             OrbTellusCraft.getLogger().warn("FluidPressureSystem resumed after being paused {} ms because reaching the max pause time.",FluidPhysicsConfig.PAUSE_TIME_FOR_PRESSURE_SYSTEM.getValue());
