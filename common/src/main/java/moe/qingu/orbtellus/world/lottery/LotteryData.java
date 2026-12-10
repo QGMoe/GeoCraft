@@ -30,9 +30,11 @@ package moe.qingu.orbtellus.world.lottery;
 import java.util.Random;
 
 final class LotteryData {
+    static final int LONG_PER_SECTION = 6;
+    static final int LONG_PER_CHUNK = (LONG_PER_SECTION<<4) + 1;
     static final long GOLD = 0x9E3779B97F4A7C15L;
     static final char[] _随机打乱表_ = new char[4096];
-    static final long MASK_CURRENT_KEY = (1L << 52) - 1;
+    static final long MASK_KEY = (1L << 52) - 1;
 
     static {
         final Random rand = new Random(114514);
@@ -53,11 +55,5 @@ final class LotteryData {
         x = (x ^ (x >>> 30)) * 0xbf58476d1ce4e5b9L;
         x = (x ^ (x >>> 27)) * 0x94d049bb133111ebL;
         return x ^ (x >>> 31);
-    }
-
-    static long mix52(long x) { //mix64的52位版本
-        x = ((x ^ (x >>> 26)) * 0xBF58476D1CE4DL) & MASK_CURRENT_KEY; //ai临时弄出来的参数，也许需要进一步搜索看看更优的参数
-        x = ((x ^ (x >>> 23)) * 0x94D049BB13311L) & MASK_CURRENT_KEY;
-        return x ^ (x >>> 27);
     }
 }
