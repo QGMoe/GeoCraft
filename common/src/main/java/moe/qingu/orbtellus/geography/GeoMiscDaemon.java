@@ -45,7 +45,6 @@ import org.apache.commons.lang3.SystemUtils;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.lang.invoke.MethodHandle;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
@@ -59,7 +58,7 @@ public final class GeoMiscDaemon implements Runnable {
     private static Thread thread;
     private volatile boolean running;
 
-    private MethodHandle sleep;
+    private @Nullable Win32SleepAccessor.IWin32Sleep timer;
 
     private GeoMiscDaemon(){}
 
@@ -86,8 +85,8 @@ public final class GeoMiscDaemon implements Runnable {
 
     @Override
     public void run() {
-        try (final @Nullable AutoCloseable timer = Win32SleepAccessor.create()){
-            this.sleep = timer == null? null:Win32SleepAccessor.getSleepMethod(timer);
+        try (final @Nullable Win32SleepAccessor.IWin32Sleep t = Win32SleepAccessor.create()){
+            this.timer = t;
             while (running){
                 final long startTime = System.currentTimeMillis();
 
@@ -108,7 +107,7 @@ public final class GeoMiscDaemon implements Runnable {
                     }
                 }
             }
-        } catch (final Exception ignored) {}
+        }
     }
 
     private void tick(final long finalTime) throws InterruptedException {
@@ -201,7 +200,7 @@ public final class GeoMiscDaemon implements Runnable {
                             int i=100;
                             try {
                                 while (i-- > 0) if(!tick.tryProcessNext()) return;
-                            }catch (final IndexOutOfBoundsException ignored){}
+                            }catch (final IndexOutOfBoundsException ignored){} //可接受异常
                         }finally {
                             tick.tickingLock.unlock();
                         }
@@ -210,17 +209,18 @@ public final class GeoMiscDaemon implements Runnable {
                     WorldLock.releaseRead();
                 }
             }else return; //服务器一般这时候在进行毫秒级别操作
+
             if(isTickBusy){
-                if(++failedTimes > 3) return;
-                if(sleep != null) {
+                if(++failedTimes > 3) return; //事不过三
+                if(timer != null) {
                     try {
-                        sleep.invokeExact(114_514L);
+                        if(!timer.sleep(114_514L)) return;
                     } catch (final @Nonnull Throwable e) {
                         return;
                     }
                 }
-                else if(SystemUtils.IS_OS_WINDOWS) return; //Windows不等待
-                else LockSupport.parkNanos(114_514L); //等待114微秒，
+                else if(SystemUtils.IS_OS_WINDOWS) return; //Windows不等待，Sleep可以睡很死
+                else LockSupport.parkNanos(114_514L); //在Linux/MacOS/IOS上都正常
                 if(Thread.interrupted()) throw new InterruptedException();
             }
         }

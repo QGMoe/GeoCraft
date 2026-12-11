@@ -30,8 +30,6 @@ package moe.qingu.orbtellus.util.ffm.win;
 import javax.annotation.Nonnull;
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 
 import static java.lang.foreign.ValueLayout.*;
 
@@ -39,7 +37,7 @@ import static java.lang.foreign.ValueLayout.*;
 record Win32Sleep(@Nonnull Arena arena,
                          @Nonnull MemorySegment due,  //记住到点时间
                          @Nonnull MemorySegment timer)  //记住 CREATE 返回的句柄
-        implements AutoCloseable{
+        implements Win32SleepAccessor.IWin32Sleep {
     private static final int _创建高精度计时器标志_ = 0x00000002; //需要 Windows 10 1803及以上版本
     private static final int _计时器权限FLAGS_ = 0x1F0003;
     private static final int _计时器到点返回值_ = 0;
@@ -49,8 +47,6 @@ record Win32Sleep(@Nonnull Arena arena,
     private static final MethodHandle SET;
     private static final MethodHandle WAIT;
     private static final MethodHandle CLOSE;
-
-    private static final MethodHandle SLEEP;
 
     static {
         final Linker linker = Linker.nativeLinker();
@@ -62,12 +58,6 @@ record Win32Sleep(@Nonnull Arena arena,
         WAIT = linker.downcallHandle(kernel32.find("WaitForSingleObject").orElseThrow(),
                 FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT));
         CLOSE = linker.downcallHandle(kernel32.find("CloseHandle").orElseThrow(), FunctionDescriptor.of(JAVA_INT, ADDRESS));
-
-        try {
-            SLEEP = MethodHandles.lookup().findVirtual(Win32Sleep.class, "sleep", MethodType.methodType(boolean.class, long.class));
-        } catch (final NoSuchMethodException | IllegalAccessException e) {
-            throw new ExceptionInInitializerError(e);
-        }
     }
 
     public Win32Sleep() throws Throwable {
@@ -84,13 +74,9 @@ record Win32Sleep(@Nonnull Arena arena,
         return Win32Sleep::new;
     }
 
-    @Nonnull
-    public static MethodHandle getSleep() {
-        return SLEEP;
-    }
-
+    @Override
     public boolean sleep(final long nanos) throws Throwable {
-        due.set(JAVA_LONG, 0L, -Math.max(1L, nanos / 100L)); //设置到点参数，使用负数来表示相对时间，不然会变成绝对时间，精度是0.1微妙
+        due.set(JAVA_LONG, 0L, -Math.max(1L, nanos / 100L)); //设置到点参数，使用负数来表示相对时间，不然会变成绝对时间，精度是0.1微妙(为啥，问比尔盖茨）
         if ((int) SET.invokeExact(timer, due,
                 0, //周期
                 MemorySegment.NULL, //回调函数地址

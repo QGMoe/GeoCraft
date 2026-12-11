@@ -31,47 +31,51 @@ import org.apache.commons.lang3.SystemUtils;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.lang.invoke.MethodHandle;
-import java.lang.reflect.InvocationTargetException;
 
 public final class Win32SleepAccessor {
-    static final @Nullable Constructor CONSTRUCTOR;
-    static final MethodHandle GET_SLEEP;
+    private static final @Nullable Constructor CONSTRUCTOR;
 
     static {
-        if(SystemUtils.IS_OS_WINDOWS || SystemUtils.IS_JAVA_1_8){
+        if(!SystemUtils.IS_OS_WINDOWS || SystemUtils.IS_JAVA_1_8){
             CONSTRUCTOR = null;
-            GET_SLEEP = null;
         }else {
+            @Nullable Constructor c = null;
             try {
                 final Class<?> cls = Class.forName("moe.qingu.orbtellus.util.ffm.win.Win32Sleep");
-                CONSTRUCTOR = (Constructor) cls.getMethod("getFactory").invoke(null);
-                GET_SLEEP = (MethodHandle) cls.getMethod("getSleep").invoke(null);
-            } catch (final NoSuchMethodException | ClassNotFoundException | InvocationTargetException | IllegalAccessException e) {
-                throw new RuntimeException(e);
+                c = (Constructor) cls.getMethod("getFactory").invoke(null);
+            } catch (final Throwable ignored) {
+                //noinspection DataFlowIssue
+                c = null;
+            }finally {
+                CONSTRUCTOR = c;
             }
         }
     }
 
+    private Win32SleepAccessor(){}
+
     @Nullable
-    public static AutoCloseable create(){
+    public static Win32SleepAccessor.IWin32Sleep create(){
         if(CONSTRUCTOR == null) return null;
         else {
             try {
                 return CONSTRUCTOR.get();
-            } catch (final Throwable e) {
+            } catch (final Throwable ignored) {
                 return null;
             }
         }
     }
 
-    @Nonnull
-    public static MethodHandle getSleepMethod(final @Nonnull AutoCloseable obj){
-        return GET_SLEEP.bindTo(obj);
+    interface Constructor{
+        @Nonnull
+        Win32SleepAccessor.IWin32Sleep get() throws Throwable;
     }
 
-    public interface Constructor{
-        @Nonnull
-        AutoCloseable get() throws Throwable;
+    public interface IWin32Sleep extends AutoCloseable{
+
+        boolean sleep(final long nanos) throws Throwable;
+
+        @Override
+        void close();
     }
 }
