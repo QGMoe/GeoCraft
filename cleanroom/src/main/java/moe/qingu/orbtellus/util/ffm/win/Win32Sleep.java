@@ -89,7 +89,7 @@ record Win32Sleep(@Nonnull Arena arena,
     @Override
     public void close(){
         try {
-            CLOSE.invokeExact(timer);
+            final int ignored = (int) CLOSE.invokeExact(timer); // 这里是自动推断返回类型方法，所以要显式写一个int
         }catch (final Throwable ignored){}
         arena.close();
     }

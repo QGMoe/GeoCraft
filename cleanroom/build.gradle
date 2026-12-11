@@ -155,6 +155,7 @@ compileTestJava {
 
 test {
     useJUnitPlatform()
+    jvmArgs "--enable-native-access=ALL-UNNAMED" //不然FFM会警告，虽然也可以用
     javaLauncher.set(javaToolchains.launcherFor {
         languageVersion = JavaLanguageVersion.of(25)
     })

@@ -39,3 +39,24 @@ jobs:
         with:
           name: built-jar
           path: common/build/libs/*.jar
+  test-win:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Execute Gradle test # 重复3次避免网络波动导致偶发失败
+        shell: bash
+        run: |
+          for i in 1 2 3; do 
+          ./gradlew test && exit 0
+          echo "::warning::The $i th failed. 第 $i 次尝试在Windows上测试模组失败" 
+          sleep 30
+          done
+          exit 1

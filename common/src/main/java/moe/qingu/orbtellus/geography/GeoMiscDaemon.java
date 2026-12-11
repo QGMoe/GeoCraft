@@ -27,6 +27,7 @@
 
 package moe.qingu.orbtellus.geography;
 
+import moe.qingu.orbtellus.OrbTellusCraft;
 import moe.qingu.orbtellus.api.fluidphysics.task.scheduler.FluidTaskScheduler;
 import moe.qingu.orbtellus.api.world.tick.scheduler.BlockTickScheduler;
 import moe.qingu.orbtellus.geography.fluidphysics.scheduler.ChunkyFluidTaskDatum;
@@ -54,6 +55,7 @@ import java.util.concurrent.locks.LockSupport;
  */
 public final class GeoMiscDaemon implements Runnable {
     public static final String THREAD_NAME = "GeoMiscDaemon";
+    private static final long DURATION = 10;
     private static GeoMiscDaemon daemon;
     private static Thread thread;
     private volatile boolean running;
@@ -72,17 +74,26 @@ public final class GeoMiscDaemon implements Runnable {
     }
 
     public static void stop(){
+        final Thread old = thread;
         if(daemon != null) daemon.running = false;
-        if(thread != null && thread.isAlive()) {
-            thread.interrupt();
-            try {
-                thread.join(1000);
-            } catch (final @Nonnull InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
+        daemon = null;
+        thread = null;
+        if(old == null) return;
+        old.interrupt();
+        try {
+            old.join(5000L);
+        } catch (final @Nonnull InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        if(old.isAlive()){
+            final Throwable trace = new Throwable(THREAD_NAME +" stack trace");
+            trace.setStackTrace(old.getStackTrace());
+            OrbTellusCraft.getLogger().error("{} didn't stop in 5 seconds! That's strange", THREAD_NAME);
+            OrbTellusCraft.getLogger().error("Details: ",trace);
         }
     }
 
+    @SuppressWarnings("BusyWait")
     @Override
     public void run() {
         try (final @Nullable Win32SleepAccessor.IWin32Sleep t = Win32SleepAccessor.create()){
@@ -91,17 +102,16 @@ public final class GeoMiscDaemon implements Runnable {
                 final long startTime = System.currentTimeMillis();
 
                 try {
-                    tick(startTime + 10L);
+                    tick(startTime + DURATION);
                 } catch (final InterruptedException e) {
                     break;
                 }
                 if(Thread.interrupted()) break;
 
                 final long usedTime = System.currentTimeMillis()-startTime;
-                final int duration = 10;
-                if(usedTime<duration){
+                if(usedTime<DURATION){
                     try {
-                        Thread.sleep(duration-usedTime);
+                        Thread.sleep(DURATION-usedTime);
                     } catch (final InterruptedException ignored) {
                         break;
                     }
