@@ -39,7 +39,7 @@ public final class Win32SleepAccessor {
     static final MethodHandle GET_SLEEP;
 
     static {
-        if(SystemUtils.IS_JAVA_1_8){
+        if(SystemUtils.IS_OS_WINDOWS || SystemUtils.IS_JAVA_1_8){
             CONSTRUCTOR = null;
             GET_SLEEP = null;
         }else {

@@ -92,13 +92,13 @@ public final class LotteryTick implements ICapabilityProvider {
             }
             final int chunkFlagOffset = (processedCot+1)*LONG_PER_CHUNK-1;
             d[chunkFlagOffset] = 0L;
-            processedCot++; //因为持有锁，这里是没有问题的
+            final int id = processedCot++; //因为持有锁，这里是没有问题的
 
             //然后再校验，这样即使校验中断，剩余的中间状态也是可用的
-            final ExtendedBlockStorage[] storages =  data2chunk.get(processedCot).getBlockStorageArray();
+            final ExtendedBlockStorage[] storages =  data2chunk.get(id).getBlockStorageArray();
             int nonTicks = 0;
             for(int j=0;j<16;j++){
-                final int offset = processedCot * LONG_PER_CHUNK + j * LONG_PER_SECTION;
+                final int offset = id * LONG_PER_CHUNK + j * LONG_PER_SECTION;
                 final ExtendedBlockStorage storage = storages[j];
                 if(storage == Chunk.NULL_BLOCK_STORAGE){
                     d[offset + 5] = 0x7_000_000_000L;

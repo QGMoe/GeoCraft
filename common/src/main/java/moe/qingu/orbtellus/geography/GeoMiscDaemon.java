@@ -33,6 +33,7 @@ import moe.qingu.orbtellus.geography.fluidphysics.scheduler.ChunkyFluidTaskDatum
 import moe.qingu.orbtellus.geography.fluidphysics.scheduler.ChunkyFluidTaskScheduler;
 import moe.qingu.orbtellus.handler.CapabilityHandler;
 import moe.qingu.orbtellus.handler.TickHandler;
+import moe.qingu.orbtellus.util.ffm.win.Win32SleepAccessor;
 import moe.qingu.orbtellus.world.WorldLock;
 import moe.qingu.orbtellus.world.lottery.LotteryTick;
 import moe.qingu.orbtellus.world.scheduler.ChunkyBlockTickDatum;
@@ -40,8 +41,11 @@ import moe.qingu.orbtellus.world.scheduler.ChunkyBlockTickScheduler;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.fml.common.FMLCommonHandler;
+import org.apache.commons.lang3.SystemUtils;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.lang.invoke.MethodHandle;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
@@ -54,6 +58,8 @@ public final class GeoMiscDaemon implements Runnable {
     private static GeoMiscDaemon daemon;
     private static Thread thread;
     private volatile boolean running;
+
+    private MethodHandle sleep;
 
     private GeoMiscDaemon(){}
 
@@ -80,26 +86,29 @@ public final class GeoMiscDaemon implements Runnable {
 
     @Override
     public void run() {
-        while (running){
-            final long startTime = System.currentTimeMillis();
+        try (final @Nullable AutoCloseable timer = Win32SleepAccessor.create()){
+            this.sleep = timer == null? null:Win32SleepAccessor.getSleepMethod(timer);
+            while (running){
+                final long startTime = System.currentTimeMillis();
 
-            try {
-                tick(startTime + 10L);
-            } catch (final InterruptedException e) {
-                break;
-            }
-            if(Thread.interrupted()) break;
-
-            final long usedTime = System.currentTimeMillis()-startTime;
-            final int duration = 10;
-            if(usedTime<duration){
                 try {
-                    Thread.sleep(duration-usedTime);
-                } catch (final InterruptedException ignored) {
+                    tick(startTime + 10L);
+                } catch (final InterruptedException e) {
                     break;
                 }
+                if(Thread.interrupted()) break;
+
+                final long usedTime = System.currentTimeMillis()-startTime;
+                final int duration = 10;
+                if(usedTime<duration){
+                    try {
+                        Thread.sleep(duration-usedTime);
+                    } catch (final InterruptedException ignored) {
+                        break;
+                    }
+                }
             }
-        }
+        } catch (final Exception ignored) {}
     }
 
     private void tick(final long finalTime) throws InterruptedException {
@@ -190,7 +199,9 @@ public final class GeoMiscDaemon implements Runnable {
                     if(tick.tickingLock.tryLock(0, TimeUnit.MICROSECONDS)){
                         try {
                             int i=100;
-                            while (i-- > 0) if(!tick.tryProcessNext()) return;
+                            try {
+                                while (i-- > 0) if(!tick.tryProcessNext()) return;
+                            }catch (final IndexOutOfBoundsException ignored){}
                         }finally {
                             tick.tickingLock.unlock();
                         }
@@ -201,7 +212,15 @@ public final class GeoMiscDaemon implements Runnable {
             }else return; //服务器一般这时候在进行毫秒级别操作
             if(isTickBusy){
                 if(++failedTimes > 3) return;
-                LockSupport.parkNanos(114_514L); //等待114微秒，todo: Win上由Win32Sleep实现
+                if(sleep != null) {
+                    try {
+                        sleep.invokeExact(114_514L);
+                    } catch (final @Nonnull Throwable e) {
+                        return;
+                    }
+                }
+                else if(SystemUtils.IS_OS_WINDOWS) return; //Windows不等待
+                else LockSupport.parkNanos(114_514L); //等待114微秒，
                 if(Thread.interrupted()) throw new InterruptedException();
             }
         }
