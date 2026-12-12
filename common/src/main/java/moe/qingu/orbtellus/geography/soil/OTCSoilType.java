@@ -31,7 +31,6 @@ import moe.qingu.orbtellus.api.soil.Soil;
 import moe.qingu.orbtellus.api.util.annotation.EarlyLoaded;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 /**
  * @author QiguaiAAAA
@@ -72,14 +71,21 @@ public enum OTCSoilType {
         this.$基础黏聚力 = $默认基础黏聚力;
     }
 
-    public void init(){} //todo: 配置
+    public void 设置参数(final double $孔隙大小,
+                         final double $孔隙分布,
+                         final double $孔隙连通度,
+                         final double $基础黏聚力){
+        if(!Double.isNaN($孔隙大小)) this.$孔隙大小 = $孔隙大小;
+        if(!Double.isNaN($孔隙分布)) this.$孔隙分布 = $孔隙分布;
+        if(!Double.isNaN($孔隙连通度)) this.$孔隙连通度 = $孔隙连通度;
+        if(!Double.isNaN($基础黏聚力)) this.$基础黏聚力 = $基础黏聚力;
+    }
 
-    @Nullable
+    @Nonnull
     public static OTCSoilType getInstanceByString(@Nonnull String str){
         str = str.trim();
         for(final @Nonnull OTCSoilType type: TYPES) if(type.configName.equalsIgnoreCase(str)) return type;
-
-        return null;
+        throw new IllegalArgumentException(str);
     }
 
     @Override

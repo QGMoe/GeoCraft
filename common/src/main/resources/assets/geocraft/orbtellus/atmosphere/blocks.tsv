@@ -1,0 +1,188 @@
+BlockState	HeatCapacity	Reflectivity	Mode	Note
+minecraft:water	4200	5	never	水
+minecraft:flowing_water	4200	3	never	
+
+minecraft:stone[variant=stone]	2600	8	never	石头
+minecraft:stone[variant=granite]	2650	15	never	
+minecraft:stone[variant=smooth_granite]	2650	25	never	
+minecraft:stone[variant=diorite]	2800	22	never	
+minecraft:stone[variant=smooth_diorite]	2800	30	never	
+minecraft:stone[variant=andesite]	2750	12	never	
+minecraft:stone[variant=smooth_andesite]	2750	20	never	
+minecraft:cobblestone	2600	5	never	
+minecraft:mossy_cobblestone	2600	4	never	
+minecraft:gold_ore	2600	11	never	
+minecraft:iron_ore	2600	11	never	
+minecraft:coal_ore	2600	11	never	
+minecraft:lapis_ore	2600	11	never	
+minecraft:diamond_ore	2600	11	never	
+minecraft:stonebrick	2600	13	never	
+minecraft:stonebrick[variant=cracked_stonebrick]		8	never	
+minecraft:stonebrick[variant=chiseled_stonebrick]		10	never	
+minecraft:clay	2160	17	never	
+minecraft:bedrock	3600	0	never	
+
+minecraft:gravel	1440	12	never	沙子、沙砾等颗粒较大物质
+minecraft:sand	1280		never	
+minecraft:sand[variant=sand,humidity=*]		20	never	
+minecraft:sand[variant=red_sand,humidity=*]		23	never	
+minecraft:sandstone	2200	30	never	
+minecraft:red_sandstone	2200		never	
+minecraft:red_sandstone[type=red_sandstone]		32	never	
+minecraft:red_sandstone[type=chiseled_red_sandstone]		28	never	
+minecraft:red_sandstone[type=smooth_red_sandstone]		34	never	
+
+minecraft:planks	900	8	never	木板
+minecraft:log	900	6	never	
+minecraft:log2	900	6	never	
+
+minecraft:glass	2000	8	never	特殊建筑材料
+minecraft:brick_block	1600	20	never	
+minecraft:stained_glass	2000	17	never	
+minecraft:stained_glass[color=white]		8	never	
+minecraft:stained_glass[color=pink]		10	never	
+minecraft:stained_glass[color=lightBlue]		10	never	
+minecraft:stained_glass[color=yellow]		10	never	
+minecraft:stained_glass[color=lime]		10	never	
+minecraft:stained_glass[color=magenta]		13	never	
+minecraft:stained_glass[color=orange]		13	never	
+minecraft:stained_glass[color=black]		20	never	
+minecraft:stained_hardened_clay	2000	20	never	
+minecraft:stained_hardened_clay[color=white]		65	never	
+minecraft:stained_hardened_clay[color=pink]		50	never	
+minecraft:stained_hardened_clay[color=lightBlue]		45	never	
+minecraft:stained_hardened_clay[color=yellow]		45	never	
+minecraft:stained_hardened_clay[color=lime]		45	never	
+minecraft:stained_hardened_clay[color=magenta]		30	never	
+minecraft:stained_hardened_clay[color=orange]		30	never	
+minecraft:stained_hardened_clay[color=black]		10	never	
+minecraft:hardened_clay	2000	20	never	
+minecraft:sea_lantern	2000	10	never	
+minecraft:prismarine	1760	15	never	
+minecraft:prismarine[variant=dark_prismarine]	1920	5	never	
+minecraft:prismarine[variant=prismarine_bricks]		18	never	
+minecraft:glowstone	2240	10	never	
+minecraft:concrete	2300	15	never	
+minecraft:concrete[color=white]		50	never	
+minecraft:concrete[color=pink]		35	never	
+minecraft:concrete[color=lightBlue]		35	never	
+minecraft:concrete[color=yellow]		35	never	
+minecraft:concrete[color=lime]		35	never	
+minecraft:concrete[color=magenta]		30	never	
+minecraft:concrete[color=orange]		25	never	
+minecraft:concrete[color=black]		8	never	
+minecraft:concrete_powder	1700	10	never	
+minecraft:concrete_powder[color=white]		40	never	
+minecraft:concrete_powder[color=pink]		30	never	
+minecraft:concrete_powder[color=lightBlue]		25	never	
+minecraft:concrete_powder[color=yellow]		25	never	
+minecraft:concrete_powder[color=lime]		25	never	
+minecraft:concrete_powder[color=magenta]		20	never	
+minecraft:concrete_powder[color=orange]		15	never	
+minecraft:concrete_powder[color=black]		2	never	
+
+minecraft:dirt[variant=dirt,snowy=false,humidity=0]	1000		never	土壤类
+minecraft:dirt[variant=dirt,snowy=false,humidity=1]	1680		never	
+minecraft:dirt[variant=dirt,snowy=false,humidity=2]	2480		never	
+minecraft:dirt[variant=dirt,snowy=false,humidity=3]	3400		never	
+minecraft:dirt[variant=dirt,snowy=false,humidity=4]	4750		never	
+minecraft:dirt[variant=coarse_dirt,snowy=false,humidity=0]	1280		never	
+minecraft:dirt[variant=coarse_dirt,snowy=false,humidity=1]	1710		never	
+minecraft:dirt[variant=coarse_dirt,snowy=false,humidity=2]	2140		never	
+minecraft:dirt[variant=coarse_dirt,snowy=false,humidity=3]	2570		never	
+minecraft:dirt[variant=coarse_dirt,snowy=false,humidity=4]	3000		never	
+minecraft:dirt[variant=podzol,snowy=*,humidity=0]	1040		never	
+minecraft:dirt[variant=podzol,snowy=*,humidity=1]	1770		never	
+minecraft:dirt[variant=podzol,snowy=*,humidity=2]	2500		never	
+minecraft:dirt[variant=podzol,snowy=*,humidity=3]	3230		never	
+minecraft:dirt[variant=podzol,snowy=*,humidity=4]	3960		never	
+minecraft:dirt[variant=dirt,snowy=false,humidity=*]		10	never	
+minecraft:dirt[variant=coarse_dirt,snowy=false,humidity=*]		11	never	
+minecraft:dirt[variant=podzol,snowy=false,humidity=*]		8	never	
+minecraft:dirt[variant=podzol,snowy=true,humidity=*]		60	never	
+minecraft:mycelium	1440	5	never	
+minecraft:grass		7	never	注意之后添加水分后要改
+minecraft:grass[snowy=*,humidity=0]	1100		never	
+minecraft:grass[snowy=*,humidity=1]	1780		never	
+minecraft:grass[snowy=*,humidity=2]	2580		never	
+minecraft:grass[snowy=*,humidity=3]	3500		never	
+minecraft:grass[snowy=*,humidity=4]	4850		never	
+
+minecraft:sponge[wet=false]	390	20	never	杂项
+minecraft:sponge[wet=true]	4200	5	never	
+minecraft:wool	390	20	never	
+minecraft:wool[color=white]		55	never	
+minecraft:wool[color=pink]		40	never	
+minecraft:wool[color=lightBlue]		40	never	
+minecraft:wool[color=yellow]		40	never	
+minecraft:wool[color=lime]		40	never	
+minecraft:wool[color=magenta]		30	never	
+minecraft:wool[color=orange]		25	never	
+minecraft:wool[color=gray]		7	never	
+minecraft:wool[color=black]		1	never	
+minecraft:pumpkin	2100	20	never	
+minecraft:lit_pumpkin	2100	10	never	
+minecraft:hay_block	260	5	never	
+minecraft:melon_block	2660	20	never	
+minecraft:cactus	600		never	
+minecraft:slime	2375	20	never	
+minecraft:redstone_lamp	2080	10	never	
+minecraft:lit_redstone_lamp	2080	5	never	
+minecraft:tnt	1260		never	
+minecraft:leaves	720	5	never	
+
+minecraft:ice	1932	50	never	冰雪
+minecraft:snow	630	80	never	
+minecraft:packed_ice	1932	25	never	
+minecraft:snow_layer		80	never	
+minecraft:snow_layer[layers=1]	78		never	
+minecraft:snow_layer[layers=2]	158		never	
+minecraft:snow_layer[layers=3]	236		never	
+minecraft:snow_layer[layers=4]	315		never	
+minecraft:snow_layer[layers=5]	394		never	
+minecraft:snow_layer[layers=6]	473		never	
+minecraft:snow_layer[layers=7]	551		never	
+minecraft:snow_layer[layers=8]	630		never	
+
+minecraft:lapis_block	2240	8	never	单质、金属、压缩（存储）方块
+minecraft:gold_block	2489	50	never	
+minecraft:iron_block	3533	60	never	
+minecraft:obsidian	3000	3	never	
+minecraft:diamond_block	1806	21	never	
+minecraft:emerald_block	1160	15	never	
+minecraft:quartz_block	1160	45	never	
+minecraft:quartz_block[variant=default]		70	never	
+minecraft:coal_block	1300	0	never	
+minecraft:bone_block	1400	70	never	
+minecraft:redstone_block	2080	10	never	
+
+minecraft:end_stone	2800	30	never	末地项目
+minecraft:end_bricks	2800	40	never	
+minecraft:purpur_block	1440	20	never	
+minecraft:purpur_pillar	1440	15	never	
+minecraft:white_shulker_box	600	40	never	
+minecraft:orange_shulker_box	600	35	never	
+minecraft:magenta_shulker_box	600	30	never	
+minecraft:light_blue_shulker_box	600	35	never	
+minecraft:yellow_shulker_box	600	35	never	
+minecraft:lime_shulker_box	600	35	never	
+minecraft:pink_shulker_box	600	35	never	
+minecraft:gray_shulker_box	600	20	never	
+minecraft:silver_shulker_box	600	35	never	
+minecraft:cyan_shulker_box	600	30	never	
+minecraft:purple_shulker_box	600	35	never	
+minecraft:blue_shulker_box	600	25	never	
+minecraft:brown_shulker_box	600	20	never	
+minecraft:green_shulker_box	600	25	never	
+minecraft:red_shulker_box	600	20	never	
+minecraft:black_shulker_box	600	5	never	
+
+minecraft:nether_wart_block	1700	5	never	地狱项目
+minecraft:magma	3000		never	
+minecraft:netherrack	2200	10	never	
+minecraft:quartz_ore	2200	11	never	
+minecraft:red_nether_brick	2400		never	
+minecraft:nether_brick	2400	15	never	
+minecraft:soul_sand	960	5	never	
+
+minecraft:air	200	1	never	其他

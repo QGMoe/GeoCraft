@@ -1,0 +1,10 @@
+Soil	Diameter	Distribution	Connectivity	Cohesion	Mode	Note
+dirt	12	1.73	0.57	5	never	泥土
+coarse_dirt	25	1.40	0.80	5	never	砂土
+podzol	20	1.50	0.80	5	never	灰化土
+grass	10	1.73	0.80	8	never	草方块
+grass_path	8	1.60	0.15	8	never	草径
+sand	166	0.73	1.00	0	never	沙子
+gravel	1000	0.60	1.00	0	never	沙砾
+farmland	15	1.80	0.90	5	never	耕地
+clay	1.5	2.20	0.90	15	never	黏土块

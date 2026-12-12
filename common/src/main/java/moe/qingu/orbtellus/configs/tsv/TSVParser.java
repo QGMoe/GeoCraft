@@ -28,26 +28,51 @@
 package moe.qingu.orbtellus.configs.tsv;
 
 import moe.qingu.nickel.util.StringUtils;
+import moe.qingu.orbtellus.MixinEarlyInit;
+import org.apache.commons.io.IOUtils;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.StringReader;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
+import java.nio.ByteBuffer;
+import java.nio.charset.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedList;
 
 public final class TSVParser {
 
+    private TSVParser(){}
+
+    @Nullable
+    public static <L> TSVTable<L> parseResourceFile(final @Nonnull String path, final @Nonnull TSVTable.IndexDefinition<L> definition){
+        try (final @Nullable InputStream in = AtmosphereTSVConfig.class.getResourceAsStream(path)){
+            if(in == null) return null;
+            final byte[] bytes = IOUtils.toByteArray(in);
+            return TSVParser.parse(bytes, definition);
+        } catch (final IOException e) {
+            MixinEarlyInit.LOGGER.warn("Error occurred when parsing {}",path);
+            return null;
+        }
+    }
+
     @Nonnull
-    public static <L> TSVTable<L> parse(final @Nonnull Path path, final @Nonnull TSVTable.LeftDefinition<L> definition) throws IOException {
-        final byte[] data = Files.readAllBytes(path);
-        final int begin = (Byte.toUnsignedInt(data[0]) << 8) | Byte.toUnsignedInt(data[1]);
-        final Charset charset = begin == 0xFFFE || begin == 0xFEFF? StandardCharsets.UTF_16 :StandardCharsets.UTF_16BE;
-        final String content = new String(data, charset);
-        final BufferedReader reader = new BufferedReader(new StringReader(content));
+    public static <L> TSVTable<L> parse(final @Nonnull Path path, final @Nonnull TSVTable.IndexDefinition<L> definition) throws IOException {
+        try {
+            return parse(Files.readAllBytes(path), definition);
+        } catch (final IOException e) {
+            throw e;
+        }catch (final Exception e){
+            throw new RuntimeException("Error occurred when parsing file "+path,e);
+        }
+    }
+
+    @Nonnull
+    public static <L> TSVTable<L> parse(final @Nonnull byte[] data, final @Nonnull TSVTable.IndexDefinition<L> definition) throws IOException {
+        final BufferedReader reader = new BufferedReader(new StringReader(toString(data)));
         String line;
         final @Nonnull LinkedList<String[]> rows = new LinkedList<>();
         while ((line = reader.readLine()) != null){
@@ -56,8 +81,49 @@ public final class TSVParser {
             for(int i=0;i<cells.length;i++) cells[i] = unquote(cells[i]);
             rows.add(cells);
         }
+        if(rows.isEmpty() || rows.getFirst().length == 0) throw new IllegalArgumentException("The content is empty!");
         final String[] titles = rows.removeFirst();
         return new TSVTable<>(titles, rows, definition);
+    }
+
+    private static int getBegin(final @Nonnull byte[] data){
+        int res = 0;
+        for(int i=0;i<4;i++){
+            if(i >= data.length) break;
+            res |= Byte.toUnsignedInt(data[i]) << (24 - (i<<3));
+        }
+        return res;
+    }
+
+    @Nonnull
+    private static String toString(final @Nonnull byte[] data){
+        final @Nonnull Charset charset = guessCharset(data);
+        final @Nonnull String content;
+        if(charset == StandardCharsets.UTF_8){ //BOM
+            content = new String(data, 3, data.length - 3, charset);
+        }
+        else if(charset == StandardCharsets.UTF_16LE) content = new String(data, StandardCharsets.UTF_8);
+        else content = new String(data, charset);
+        return content;
+    }
+
+    @Nonnull
+    private static Charset guessCharset(final @Nonnull byte[] data){
+        final int begin = getBegin(data);
+        if((begin >>> 16 )  == 0xFFFE || (begin >>> 16) == 0xFEFF) return StandardCharsets.UTF_16;
+        else if((begin >>> 8) == 0xEF_BB_BF) return StandardCharsets.UTF_8;
+        else {
+            try {
+                StandardCharsets.UTF_8.newDecoder()
+                        .onMalformedInput(CodingErrorAction.REPORT)
+                        .onUnmappableCharacter(CodingErrorAction.REPORT)
+                        .decode(ByteBuffer.wrap(data));
+                return StandardCharsets.UTF_16LE; //stand for utf8
+            } catch (final CharacterCodingException ignored) {}
+            if(Charset.isSupported("GBK")) return Charset.forName("GBK");
+            else if(Charset.isSupported("windows-1252")) return Charset.forName("windows-1252");
+            else return StandardCharsets.ISO_8859_1;
+        }
     }
 
     @Nonnull

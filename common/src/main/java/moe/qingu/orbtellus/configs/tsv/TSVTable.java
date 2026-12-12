@@ -27,64 +27,102 @@
 
 package moe.qingu.orbtellus.configs.tsv;
 
-import moe.qingu.orbtellus.OrbTellusCraft;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public final class TSVTable<L> {
-    private static final String[] EMPTY = new String[0];
-
     private final String[] titles;
-    private final Object[] left;
+    private final String[] indexes;
     private final List<String[]> rows = new ArrayList<>();
+    private final IndexDefinition<L> indexDef;
+
+    private @Nullable L[] caches;
 
     public TSVTable(final @Nonnull String[] titles,
                     final @Nonnull List<String[]> rows,
-                    final @Nonnull LeftDefinition<L> definition){
-        this.titles = titles;
-        if(!definition.title.equals(titles[0])) throw new IllegalArgumentException();
-        left = new Object[rows.size()];
-        for(int i=0;i<left.length;i++){
+                    final @Nonnull IndexDefinition<L> definition){
+        if(!definition.title.equals(titles[0])) throw new IllegalArgumentException("Couldn't find title "+ definition.title);
+        this.titles = Arrays.copyOfRange(titles, 1, titles.length);
+        indexes = new String[rows.size()];
+        for(int i = 0; i< indexes.length; i++){
             final String[] vals = rows.get(i);
-            if(vals.length == 0) left[i] = definition.transform("");
-            else left[i] = definition.transform(vals[0]);
+            if(vals.length == 0) indexes[i] = StringUtils.EMPTY;
+            else indexes[i] = vals[0];
         }
         this.rows.addAll(rows.stream()
-                .map(s -> s.length > 0?Arrays.copyOfRange(s, 1, s.length):EMPTY)
+                .map(s -> s.length > 0?Arrays.copyOfRange(s, 1, s.length): ArrayUtils.EMPTY_STRING_ARRAY)
                 .collect(Collectors.toList()));
+        this.indexDef = definition;
     }
 
     @Nonnull
-    public <T> Map<L,T> process(final @Nonnull ColumnDefinition<L,T> definition){
+    public <T> Pair<L,T>[] process(final @Nonnull ColumnDefinition<L,T> definition){
+        final int index = getColumnIndexOf(definition);
+        if(index <0) throw new IllegalArgumentException();
+        @SuppressWarnings("unchecked") final Pair<L,T>[] list = new Pair[indexes.length];
+        for(int i = 0; i< indexes.length; i++){
+            final String[] row = rows.get(i);
+            final @Nonnull L l = getIndexAt(i);
+            if(row.length<=index) list[i] = Pair.of(l,definition.transform(l,StringUtils.EMPTY));
+            else list[i] = Pair.of(l,definition.transform(l,row[index]));
+        }
+        return list;
+    }
+
+    @Nonnull
+    public <T> T[] fetch(final @Nonnull ColumnDefinition<L,T> definition, final @Nonnull Function<Integer,T[]> factory){
+        return fetch(definition,factory,null);
+    }
+
+    @Nonnull
+    public <T> T[] fetch(final @Nonnull ColumnDefinition<L,T> definition,
+                         final @Nonnull Function<Integer,T[]> factory,
+                         final @Nullable Function<Integer,T[]> defaultFactory){
+        final int index = getColumnIndexOf(definition);
+        if(index <0) if(defaultFactory == null) throw new IllegalArgumentException();
+        else return defaultFactory.apply(indexes.length);
+        final T[] list = factory.apply(indexes.length);
+        for(int i = 0; i< indexes.length; i++){
+            final String[] row = rows.get(i);
+            final @Nonnull L l = getIndexAt(i);
+            if(row.length<=index) list[i] = definition.transform(l,StringUtils.EMPTY);
+            else list[i] = definition.transform(l,row[index]);
+        }
+        return list;
+    }
+
+    @Nonnull
+    @SuppressWarnings("unchecked")
+    public L getIndexAt(final int i){
+        if(caches == null) caches = (L[]) new Object[indexes.length];
+        return caches[i] == null? caches[i] = indexDef.transform(indexes[i]) :caches[i];
+    }
+
+    private int getColumnIndexOf(final @Nonnull ColumnDefinition<L,?> def){
         int index = -1;
         for (int i=0;i<titles.length;i++){
-            if(definition.title.equals(titles[i])){
-                index = i-1;
+            if(def.title.equals(titles[i])){
+                index = i;
                 break;
             }
         }
-        if(index <0) throw new IllegalArgumentException();
-        final Map<L,T> map = new HashMap<>();
-        for(int i=0;i<left.length;i++){
-            final String[] row = rows.get(i);
-            @SuppressWarnings("unchecked") final L l = (L) left[i];
-            if(map.containsKey(l)) OrbTellusCraft.getLogger().warn("重复键 {} 的行 {}",l,String.join(",",row));
-            if(row.length<=index) map.put(l,definition.transform(l,""));
-            else map.put(l,definition.transform(l,row[index]));
-        }
-        return map;
+        return index;
     }
 
-    public static final class LeftDefinition<T>{
+    public static final class IndexDefinition<T>{
         private final String title;
         private final Function<String, T> transformer;
 
-        public LeftDefinition(final @Nonnull String title,
-                              final @Nonnull Function<String, T> transformer) {
+        public IndexDefinition(final @Nonnull String title,
+                               final @Nonnull Function<String, T> transformer) {
             this.title = title;
             this.transformer = transformer;
         }
@@ -100,12 +138,12 @@ public final class TSVTable<L> {
         private final BiFunction<L, String, T> transformer;
 
         public ColumnDefinition(final @Nonnull String title,
-                              final @Nonnull BiFunction<L, String, T> transformer) {
+                                final @Nonnull BiFunction<L, String, T> transformer) {
             this.title = title;
             this.transformer = transformer;
         }
 
-        @Nonnull
+        @Nullable
         public T transform(final @Nonnull L l,final @Nonnull String val){
             return transformer.apply(l,val);
         }
