@@ -1,0 +1,113 @@
+/*
+ * Copyright 2026 QGMoe
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * 版权所有 2026 QGMoe
+ * 根据Apache许可证第2.0版（“本许可证”）许可；
+ * 除非符合本许可证的规定，否则你不得使用此文件。
+ * 你可以在此获取本许可证的副本：
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * 除非所适用法律要求或经书面同意，在本许可证下分发的软件是“按原样”分发的，
+ * 没有任何形式的担保或条件，不论明示或默示。
+ * 请查阅本许可证了解有关本许可证下许可和限制的具体要求。
+ * 中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
+ */
+
+package moe.qingu.orbtellus.configs.tsv;
+
+import moe.qingu.orbtellus.OrbTellusCraft;
+
+import javax.annotation.Nonnull;
+import java.util.*;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+public final class TSVTable<L> {
+    private static final String[] EMPTY = new String[0];
+
+    private final String[] titles;
+    private final Object[] left;
+    private final List<String[]> rows = new ArrayList<>();
+
+    public TSVTable(final @Nonnull String[] titles,
+                    final @Nonnull List<String[]> rows,
+                    final @Nonnull LeftDefinition<L> definition){
+        this.titles = titles;
+        if(!definition.title.equals(titles[0])) throw new IllegalArgumentException();
+        left = new Object[rows.size()];
+        for(int i=0;i<left.length;i++){
+            final String[] vals = rows.get(i);
+            if(vals.length == 0) left[i] = definition.transform("");
+            else left[i] = definition.transform(vals[0]);
+        }
+        this.rows.addAll(rows.stream()
+                .map(s -> s.length > 0?Arrays.copyOfRange(s, 1, s.length):EMPTY)
+                .collect(Collectors.toList()));
+    }
+
+    @Nonnull
+    public <T> Map<L,T> process(final @Nonnull ColumnDefinition<L,T> definition){
+        int index = -1;
+        for (int i=0;i<titles.length;i++){
+            if(definition.title.equals(titles[i])){
+                index = i-1;
+                break;
+            }
+        }
+        if(index <0) throw new IllegalArgumentException();
+        final Map<L,T> map = new HashMap<>();
+        for(int i=0;i<left.length;i++){
+            final String[] row = rows.get(i);
+            @SuppressWarnings("unchecked") final L l = (L) left[i];
+            if(map.containsKey(l)) OrbTellusCraft.getLogger().warn("重复键 {} 的行 {}",l,String.join(",",row));
+            if(row.length<=index) map.put(l,definition.transform(l,""));
+            else map.put(l,definition.transform(l,row[index]));
+        }
+        return map;
+    }
+
+    public static final class LeftDefinition<T>{
+        private final String title;
+        private final Function<String, T> transformer;
+
+        public LeftDefinition(final @Nonnull String title,
+                              final @Nonnull Function<String, T> transformer) {
+            this.title = title;
+            this.transformer = transformer;
+        }
+
+        @Nonnull
+        public T transform(final @Nonnull String val){
+            return transformer.apply(val);
+        }
+    }
+
+    public static final class ColumnDefinition<L,T>{
+        private final String title;
+        private final BiFunction<L, String, T> transformer;
+
+        public ColumnDefinition(final @Nonnull String title,
+                              final @Nonnull BiFunction<L, String, T> transformer) {
+            this.title = title;
+            this.transformer = transformer;
+        }
+
+        @Nonnull
+        public T transform(final @Nonnull L l,final @Nonnull String val){
+            return transformer.apply(l,val);
+        }
+    }
+}

@@ -84,7 +84,7 @@ import static moe.qingu.orbtellus.api.fluidphysics.FluidPhysicsMode.getCurrentMo
 /**
  * @author QGMoe
  */
-public final class BlockSoils { //unfinished todo
+public final class BlockSoils {
     @ThreadOnly(ThreadType.MINECRAFT_SERVER) private static final MBlockPos mutablePos = new MBlockPos();
     @ThreadOnly(ThreadType.MINECRAFT_SERVER) private static final FillLaminariferRequest fillRequest = new FillLaminariferRequest();
     @ThreadOnly(ThreadType.MINECRAFT_SERVER) private static final ExtractLaminariferRequest extractRequest = new ExtractLaminariferRequest();
