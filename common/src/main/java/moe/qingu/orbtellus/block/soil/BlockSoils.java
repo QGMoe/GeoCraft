@@ -144,7 +144,7 @@ public final class BlockSoils {
                                            final long amount) {
                         if(amount > 0L){
                             try (final ExtractLaminariferRequest request = getExtractRequest().open()){
-                                return (int) request.target((ILaminarifer) $土壤面对方块状态)
+                                return (int) request.target((ILaminarifer) $土壤面对方块状态.getBlock())
                                         .to(world,$土壤面对位置,$土壤面对方块状态).side(facing.getOpposite())
                                         .specific(FluidRegistry.WATER)
                                         .amount(amount)
@@ -154,7 +154,7 @@ public final class BlockSoils {
                             }
                         }else if(amount < 0L){
                             try (final FillLaminariferRequest request = getFillRequest().open()){
-                                return (int) -request.target((ILaminarifer) $土壤面对方块状态)
+                                return (int) -request.target((ILaminarifer) $土壤面对方块状态.getBlock())
                                         .to(world,$土壤面对位置,$土壤面对方块状态).side(facing.getOpposite())
                                         .specific(FluidRegistry.WATER)
                                         .amount(-amount)
@@ -263,6 +263,7 @@ public final class BlockSoils {
                            final @Nonnull IBlockState state,
                            final @Nonnull Random random){
         if(worldIn.isRemote) return;
+        if(!worldIn.isAreaLoaded(pos, 2)) return;
         final int humidity = (int) $土壤.getLayers(worldIn,pos,state,FluidRegistry.WATER,null);
         int newHumidity = humidity;
         newHumidity += 壤中流($土壤.getSoil(state), humidity, worldIn, pos);

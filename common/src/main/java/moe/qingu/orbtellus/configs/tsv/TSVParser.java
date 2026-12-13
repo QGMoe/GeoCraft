@@ -49,7 +49,7 @@ public final class TSVParser {
 
     @Nullable
     public static <L> TSVTable<L> parseResourceFile(final @Nonnull String path, final @Nonnull TSVTable.IndexDefinition<L> definition){
-        try (final @Nullable InputStream in = AtmosphereTSVConfig.class.getResourceAsStream(path)){
+        try (final @Nullable InputStream in = TSVParser.class.getResourceAsStream(path)){
             if(in == null) return null;
             final byte[] bytes = IOUtils.toByteArray(in);
             return TSVParser.parse(bytes, definition);

@@ -33,7 +33,11 @@ import net.minecraftforge.fml.common.Loader;
 import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
@@ -48,7 +52,23 @@ public final class SoilTSVConfig {
 
     private SoilTSVConfig(){}
 
-    public static void load(final @Nonnull Path playerConfigPath){
+    public static void init(final @Nonnull File soilDir){
+        final File configFile = new File(soilDir, "paras.csv"); //csv便于excel打开
+        final Path path = configFile.toPath();
+
+        if(!configFile.exists()) {
+            try (final @Nullable InputStream in = TSVParser.class.getResourceAsStream("/assets/geocraft/orbtellus/soil/paras.csv")) {
+                Objects.requireNonNull(in);
+                Files.copy(in, path);
+            } catch (final @Nonnull IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+        load(path);
+    }
+
+    private static void load(final @Nonnull Path playerConfigPath){
         final @Nonnull List<Map<OTCSoilType, ConfigEntry>> configs = Loader.instance().getActiveModList().parallelStream()
                 .map(container ->
                         TSVParser.parseResourceFile(

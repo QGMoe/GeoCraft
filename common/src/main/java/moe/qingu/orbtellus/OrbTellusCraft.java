@@ -69,6 +69,7 @@ import java.io.File;
 public class OrbTellusCraft {
     public static final String MODID = "geocraft";
     public static final String NAME = "OrbTellusCraft";
+    public static final String SIMPLE_NAME = "orbtellus";
     public static final String VERSION = "0.3.0-alpha.2";
     @SuppressWarnings("unused") @SidedProxy(clientSide = "moe.qingu.orbtellus.ClientProxy",serverSide = "moe.qingu.orbtellus.CommonProxy")
     private static CommonProxy proxy;

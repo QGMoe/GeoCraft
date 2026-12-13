@@ -36,7 +36,10 @@ import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
@@ -55,7 +58,23 @@ public final class AtmosphereTSVConfig {
 
     private AtmosphereTSVConfig(){}
 
-    public static void load(final @Nonnull Path playerConfigPath){
+    public static void init(final @Nonnull File atmosphereDir){
+        final File configFile = new File(atmosphereDir, "blocks.csv"); //csv便于excel打开
+        final Path path = configFile.toPath();
+
+        if(!configFile.exists()) {
+            try (final @Nullable InputStream in = TSVParser.class.getResourceAsStream("/assets/geocraft/orbtellus/atmosphere/blocks.csv")) {
+                Objects.requireNonNull(in);
+                Files.copy(in, path);
+            } catch (final @Nonnull IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+        load(path);
+    }
+
+    private static void load(final @Nonnull Path playerConfigPath){
         final @Nonnull List<Map<ConfigurableBlockState, ConfigEntry>> configs = Loader.instance().getActiveModList().parallelStream()
                 .map(container ->
                         TSVParser.parseResourceFile("/assets/" + container.getModId() + "/orbtellus/atmosphere/blocks.tsv",

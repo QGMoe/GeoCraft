@@ -27,6 +27,7 @@
 
 package moe.qingu.orbtellus;
 
+import moe.qingu.orbtellus.configs.tsv.TSVConfigs;
 import moe.qingu.orbtellus.handler.CapabilityHandler;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -62,13 +63,17 @@ public class CommonProxy {
         ConfigurationLoader.init(suggestedConfigurationFile);
         ConfigurationLoader.load();
     }
-    public void preInit(FMLPreInitializationEvent event) {
+
+    public void preInit(final @Nonnull FMLPreInitializationEvent event) {
         CapabilityHandler.register();
 
-        if(ConfigurationLoader.isInitialised()) return;
-        if(!isConfigInitialised) initConfig();
-        ConfigurationLoader.init(event.getSuggestedConfigurationFile());
-        ConfigurationLoader.load();
+        if(!ConfigurationLoader.isInitialised()){
+            if(!isConfigInitialised) initConfig();
+            ConfigurationLoader.init(event.getSuggestedConfigurationFile());
+            ConfigurationLoader.load();
+        }
+
+        TSVConfigs.init(event.getModConfigurationDirectory());
     }
 
     public void init(FMLInitializationEvent event) {

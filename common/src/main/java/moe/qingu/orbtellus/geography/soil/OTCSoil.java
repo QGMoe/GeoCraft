@@ -28,6 +28,7 @@
 package moe.qingu.orbtellus.geography.soil;
 
 import moe.qingu.orbtellus.api.soil.Soil;
+import moe.qingu.orbtellus.api.util.DeferredActions;
 
 import javax.annotation.Nonnull;
 
@@ -37,10 +38,12 @@ public class OTCSoil extends Soil { //todo
 
     public OTCSoil(final @Nonnull OTCSoilType type) {
         this.type = type;
-        this.$基础黏聚力  = type.$基础黏聚力;
-        this.$孔隙大小 = type.$孔隙大小;
-        this.$孔隙分布 = type.$孔隙分布;
-        this.$孔隙连通度 = type.$孔隙连通度;
+        DeferredActions.onPostInit(()->{
+            this.$基础黏聚力  = type.$基础黏聚力;
+            this.$孔隙大小 = type.$孔隙大小;
+            this.$孔隙分布 = type.$孔隙分布;
+            this.$孔隙连通度 = type.$孔隙连通度;
+        });
     }
 
     public final double 稳定度函数(final int humidity){

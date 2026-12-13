@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
  * @author QiguaiAAAA
  */
 public class ConfigurableBlockState {
-    private static final Pattern BLOCK_STATE_PATTERN = Pattern.compile("^([^\\[]+)\\[(.*)]$"); //命名空间:方块ID[方块状态或数据值]
+    private static final Pattern BLOCK_STATE_PATTERN = Pattern.compile("^([^\\[\\]]+)(?:\\[(.*)])?$"); //命名空间:方块ID[方块状态或数据值]
     public final String location;
     public final int meta;
     public final Map<String,ConfigurableBlockProperty> properties;
