@@ -123,7 +123,7 @@ public final class AtmosphereConfig {
     @GeoConfig.Support(since = "0.1", until = "0.3.0-alpha.3")
     @Deprecated
     @Config.Comment("方块每1立方分米的热容，默认为2000，单位为FE/(dm^3·K),可以用 比热容*密度/1000 计算(国际标准单位)\n" +
-            "已弃用，请前往 config/orbtellus/atmosphere 下配置" +
+            "已弃用，请前往 config/orbtellus/atmosphere 下配置\n" +
             "Volumetric heat capacity per cubic decimeter of a block, default 2000, in FE/(dm^3·K). Can be calculated as specificHeatCapacity * density / 1000 (SI units).\n" +
             "Deprecated. Please go to config/orbtellus/atmospere for configration.")
     @Config.RequiresMcRestart
