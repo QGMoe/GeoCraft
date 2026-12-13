@@ -97,6 +97,12 @@ public class BlockSoilGrassPath extends BlockSoilExtends.GrassPath implements IO
         BlockSoils.dropWaterWhenBroken(this,worldIn, pos, state);
     }
 
+    @Override
+    @SuppressWarnings("deprecation")
+    public final boolean getUseNeighborBrightness(final @Nonnull IBlockState state) { //不然关闭平滑光照会有问题
+        return true;
+    }
+
     //********************
     // IBlockSoil
     //********************

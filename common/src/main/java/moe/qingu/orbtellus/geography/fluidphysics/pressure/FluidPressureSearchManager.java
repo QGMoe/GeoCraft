@@ -358,16 +358,21 @@ public final class FluidPressureSearchManager implements Runnable{
             return;
         }
         final Deque<IFluidPressureSearchTask> queue = info.getRunningTasks();
-        final int 颗粒度 = FluidPhysicsConfig.MINIMUM_GRANULARITY_OF_TASK_EXECUTION_VOLUME.getValue();
+        final int $颗粒度 = FluidPhysicsConfig.MINIMUM_GRANULARITY_OF_TASK_EXECUTION_VOLUME.getValue();
         for(int i=0;i<MAX_UPDATE_TASKS;){
             if(queue.isEmpty()) break;
             boolean locked = false;
             try { //在 try-finish 内保证锁被正确释放
                 if(isRunningAsync()){
                     locked = checkInterruptStatus();
+                    if(!locked && FluidPhysicsConfig.DO_NOT_RUN_TASKS_WHEN_FAILING_GETTING_READ_LOCK.getValue()){
+                        OrbTellusCraft.getLogger().warn("PressureSystem (Async Single) can't get Read Lock in time, skipping running tasks!");
+                        i += $颗粒度;
+                        continue;
+                    }
                 }
 
-                for(int j=0;j<颗粒度;i++,j++){ //每次锁定时最多取出 一定量 任务
+                for(int j=0;j<$颗粒度;i++,j++){ //每次锁定时最多取出 一定量 任务
                     if(queue.isEmpty()) break;
                     if(i>=MAX_UPDATE_TASKS) break;
 

@@ -27,6 +27,7 @@
 
 package moe.qingu.orbtellus.test;
 
+import moe.qingu.orbtellus.test.other.FFMWin32SleepTest;
 import net.minecraft.util.ResourceLocation;
 import moe.qingu.orbtellus.test.finite.FluidDrainMixinTest;
 import moe.qingu.orbtellus.test.snow.SnowMixinText;
@@ -48,6 +49,7 @@ public final class GeoTest {
         register(new FluidDrainMixinTest());
         register(new SoilMixinTest());
         register(new SnowMixinText());
+        register(new FFMWin32SleepTest());
     }
 
     public static void register(final @Nonnull GeoTestItem item){

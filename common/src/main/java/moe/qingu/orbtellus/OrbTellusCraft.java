@@ -63,14 +63,14 @@ import java.io.File;
 
 @Mod(modid = OrbTellusCraft.MODID, name = OrbTellusCraft.NAME, version = OrbTellusCraft.VERSION,
         dependencies = "required:mixinbooter@[8.9,);"
-                + "required:nickelapi@[0.0.5,0.1.0];"
+                + "required:nickelapi@[0.0.5,0.1.1];"
                 + "required:orbtellus_api@[0.3.6];"
                 + "required:laminarifer@[0.1.0]",acceptableRemoteVersions = "*",useMetadata = true)
 public class OrbTellusCraft {
     public static final String MODID = "geocraft";
     public static final String NAME = "OrbTellusCraft";
     public static final String SIMPLE_NAME = "orbtellus";
-    public static final String VERSION = "0.3.0-alpha.2";
+    public static final String VERSION = "0.3.0-alpha.3";
     @SuppressWarnings("unused") @SidedProxy(clientSide = "moe.qingu.orbtellus.ClientProxy",serverSide = "moe.qingu.orbtellus.CommonProxy")
     private static CommonProxy proxy;
     private static Logger logger;

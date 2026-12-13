@@ -115,6 +115,12 @@ public class BlockSoilFarmland extends BlockFarmland implements IOTCSoil, IBlock
         return BlockSoils.onPlayerUseBottle(this,worldIn, pos, state, playerIn, hand, facing, hitX, hitY, hitZ);
     }
 
+    @Override
+    @SuppressWarnings("deprecation")
+    public final boolean getUseNeighborBrightness(final @Nonnull IBlockState state) { //不然关闭平滑光照会有问题
+        return true;
+    }
+
     /**
      * @see BlockFarmland#hasWater(World, BlockPos)
      */
